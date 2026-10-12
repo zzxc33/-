@@ -78,8 +78,14 @@ public class PlaylistController {
     @PostMapping("/api/addSong")
     @ResponseBody
     public Map<String, Object> apiAddSong(@RequestParam Long playlistId,
-                                          @RequestParam Long songId) {
+                                          @RequestParam Long songId,
+                                          @AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser) {
         Map<String, Object> result = new HashMap<>();
+        if (!isPlaylistOwner(playlistId, currentUser)) {
+            result.put("success", false);
+            result.put("message", "无权操作此歌单");
+            return result;
+        }
         boolean success = playlistService.addSongToPlaylist(playlistId, songId);
         result.put("success", success);
         result.put("message", success ? "已添加到歌单" : "添加失败，歌曲可能已在歌单中");
@@ -90,8 +96,14 @@ public class PlaylistController {
     @PostMapping("/api/removeSong")
     @ResponseBody
     public Map<String, Object> apiRemoveSong(@RequestParam Long playlistId,
-                                             @RequestParam Long songId) {
+                                             @RequestParam Long songId,
+                                             @AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser) {
         Map<String, Object> result = new HashMap<>();
+        if (!isPlaylistOwner(playlistId, currentUser)) {
+            result.put("success", false);
+            result.put("message", "无权操作此歌单");
+            return result;
+        }
         playlistService.removeSongFromPlaylist(playlistId, songId);
         result.put("success", true);
         return result;
@@ -100,10 +112,26 @@ public class PlaylistController {
     /** API：删除歌单 */
     @PostMapping("/api/delete")
     @ResponseBody
-    public Map<String, Object> apiDelete(@RequestParam Long id) {
+    public Map<String, Object> apiDelete(@RequestParam Long id,
+                                         @AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser) {
         Map<String, Object> result = new HashMap<>();
+        if (!isPlaylistOwner(id, currentUser)) {
+            result.put("success", false);
+            result.put("message", "无权操作此歌单");
+            return result;
+        }
         playlistService.deletePlaylist(id);
         result.put("success", true);
         return result;
+    }
+
+    /** 校验当前登录用户是否为歌单所有者 */
+    private boolean isPlaylistOwner(Long playlistId, org.springframework.security.core.userdetails.User currentUser) {
+        if (currentUser == null) return false;
+        User user = userRepository.findByUsername(currentUser.getUsername()).orElse(null);
+        if (user == null) return false;
+        return playlistService.getPlaylistById(playlistId)
+                .map(p -> p.getUser() != null && p.getUser().getId().equals(user.getId()))
+                .orElse(false);
     }
 }

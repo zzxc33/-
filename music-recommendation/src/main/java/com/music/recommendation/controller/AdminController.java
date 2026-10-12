@@ -41,7 +41,12 @@ public class AdminController {
      * 管理员后台首页
      */
     @GetMapping({"", "/dashboard"})
-    public String dashboard(@AuthenticationPrincipal User admin, Model model) {
+    public String dashboard(@AuthenticationPrincipal org.springframework.security.core.userdetails.User principal,
+                            Model model) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        User admin = userRepository.findByUsername(principal.getUsername()).orElse(null);
         if (admin == null || !"ROLE_ADMIN".equals(admin.getRole())) {
             return "redirect:/login";
         }

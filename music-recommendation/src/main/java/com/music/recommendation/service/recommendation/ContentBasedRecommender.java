@@ -117,7 +117,7 @@ public class ContentBasedRecommender {
     private double computeInteractionWeight(UserSongInteraction interaction) {
         double weight = 1.0;
         weight += Math.log1p(interaction.getPlayCount()) * 0.5;
-        if (interaction.getIsLiked()) {
+        if (interaction.getIsLiked() != null && interaction.getIsLiked()) {
             weight += 2.0;
         }
         return weight;
@@ -162,8 +162,8 @@ public class ContentBasedRecommender {
 
         Map<Long, Double> scoreMap = new HashMap<>();
         for (Song candidate : candidates) {
-            double genreScore = currentSong.getGenre().equals(candidate.getGenre()) ? 1.0 : 0.0;
-            double artistScore = currentSong.getArtist().equals(candidate.getArtist()) ? 1.0 : 0.0;
+            double genreScore = Objects.equals(currentSong.getGenre(), candidate.getGenre()) ? 1.0 : 0.0;
+            double artistScore = Objects.equals(currentSong.getArtist(), candidate.getArtist()) ? 1.0 : 0.0;
             double albumScore = currentSong.getAlbum() != null
                     && currentSong.getAlbum().equals(candidate.getAlbum()) ? 1.0 : 0.0;
 

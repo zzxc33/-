@@ -116,7 +116,8 @@ public class SongServiceImpl implements SongService {
     })
     public void recordPlay(Long userId, Long songId) {
         songRepository.findById(songId).ifPresent(song -> {
-            song.setPlayCount(song.getPlayCount() + 1);
+            long cur = song.getPlayCount() != null ? song.getPlayCount() : 0L;
+            song.setPlayCount(cur + 1);
             songRepository.save(song);
         });
 
@@ -126,7 +127,8 @@ public class SongServiceImpl implements SongService {
                     .orElse(new UserSongInteraction());
             interaction.setUserId(userId);
             interaction.setSongId(songId);
-            interaction.setPlayCount(interaction.getPlayCount() + 1);
+            int ic = interaction.getPlayCount() != null ? interaction.getPlayCount() : 0;
+            interaction.setPlayCount(ic + 1);
             interaction.setLastPlayedAt(LocalDateTime.now());
             interactionRepository.save(interaction);
         }
@@ -152,10 +154,11 @@ public class SongServiceImpl implements SongService {
         boolean wasLiked = Boolean.TRUE.equals(interaction.getIsLiked());
 
         songRepository.findById(songId).ifPresent(song -> {
+            long lc = song.getLikeCount() != null ? song.getLikeCount() : 0L;
             if (wasLiked) {
-                song.setLikeCount(Math.max(0, song.getLikeCount() - 1));
+                song.setLikeCount(Math.max(0L, lc - 1));
             } else {
-                song.setLikeCount(song.getLikeCount() + 1);
+                song.setLikeCount(lc + 1);
             }
             songRepository.save(song);
         });

@@ -46,10 +46,11 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 // CSRF：/api/** 用 JWT Token 无状态鉴权，/doLogin 是未登录用户表单提交也跳过 CSRF
-                //   /song/api/** 是 Thymeleaf 页面 fetch() 调用的 JSON 接口（play/like/comment），
+                //   /song/api/** /playlist/api/** /profile/api/** 是 Thymeleaf 页面 fetch() 调用的 JSON 接口，
                 //   前端不发 _csrf token，必须跳过否则被 403 重定向到登录页
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/**", "/doLogin", "/song/api/**")
+                        .ignoringRequestMatchers("/api/**", "/doLogin",
+                                "/song/api/**", "/playlist/api/**", "/profile/api/**")
                 )
 
                 // JWT Token 过滤器（放在 UsernamePasswordAuthenticationFilter 之前）
