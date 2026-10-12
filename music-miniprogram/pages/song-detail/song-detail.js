@@ -1,5 +1,6 @@
 // pages/song-detail/song-detail.js
 const api = require('../../utils/request.js');
+const { formatNum } = require('../../utils/util.js');
 
 Page({
   data: {
@@ -26,9 +27,11 @@ Page({
       if (userInfo) {
         try {
           const liked = await api.likedSongs(userInfo.id);
-          const isLiked = liked.some(s => s.id == this.data.songId);
+          const isLiked = liked.some(s => s.id === this.data.songId);
           this.setData({ isLiked });
-        } catch (e) {}
+        } catch (e) {
+          console.debug('检查点赞状态失败', e);
+        }
       }
     } catch (e) {
       wx.showToast({ title: '加载失败', icon: 'none' });
@@ -46,7 +49,9 @@ Page({
       const data = await api.toggleLike(this.data.songId, userInfo.id);
       this.setData({ isLiked: data.liked });
       wx.showToast({ title: data.liked ? '已点赞' : '已取消', icon: 'none' });
-    } catch (e) {}
+    } catch (e) {
+      console.debug('点赞操作失败', e);
+    }
   },
 
   playSong() {
@@ -74,8 +79,6 @@ Page({
   },
 
   formatNum(n) {
-    if (!n) return '0';
-    if (n >= 10000) return (n / 10000).toFixed(1) + 'w';
-    return n.toString();
+    return formatNum(n);
   }
 });

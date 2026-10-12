@@ -19,7 +19,9 @@ Page({
     try {
       const likedSongs = await api.likedSongs(this.data.userInfo.id);
       this.setData({ likedSongs });
-    } catch (e) {}
+    } catch (e) {
+      console.debug('加载我的点赞失败', e);
+    }
   },
 
   goLogin() {

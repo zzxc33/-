@@ -16,7 +16,10 @@ Page({
     try {
       const playlists = await api.hotPlaylists(20);
       this.setData({ playlists });
-    } catch (e) {}
+    } catch (e) {
+      console.debug('加载歌单失败', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
+    }
     this.setData({ loading: false });
   },
 

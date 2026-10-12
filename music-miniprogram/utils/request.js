@@ -1,5 +1,7 @@
 // utils/request.js
-const BASE_URL = 'http://localhost:8080';
+// 从 app.globalData 统一读取后端地址，避免多处硬编码
+const app = getApp();
+const BASE_URL = app.globalData.baseUrl;
 
 function request(options) {
   return new Promise((resolve, reject) => {

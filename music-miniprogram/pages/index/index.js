@@ -1,5 +1,6 @@
 // pages/index/index.js
 const api = require('../../utils/request.js');
+const { formatNum } = require('../../utils/util.js');
 
 Page({
   data: {
@@ -61,12 +62,13 @@ Page({
     try {
       const list = await api.songsByGenre(genre);
       this.setData({ hotList: list });
-    } catch (e) {}
+    } catch (e) {
+      console.debug('按风格筛选歌曲失败', e);
+      this.loadData();   // 回退到全量推荐
+    }
   },
 
   formatNum(n) {
-    if (!n) return '0';
-    if (n >= 10000) return (n / 10000).toFixed(1) + 'w';
-    return n.toString();
+    return formatNum(n);
   }
 });
