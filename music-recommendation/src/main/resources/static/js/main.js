@@ -15,11 +15,14 @@ const Player = {
         this.audio = new Audio();
         this.audio.volume = this.volume;
 
-        // 🟢 DOM 引用缓存（避免每次 timeupdate 都 querySelector）
+        // 🟢 DOM 引用缓存（避免每次 play()/timeupdate 都 querySelector）
         this._progressFill = document.querySelector('.progress-fill');
         this._progressThumb = document.querySelector('.progress-thumb');
         this._currentTime = document.querySelector('.player-current');
         this._duration = document.querySelector('.player-duration');
+        this._coverImg = document.querySelector('.player-cover img');
+        this._songTitle = document.querySelector('.player-song');
+        this._songArtist = document.querySelector('.player-artist');
 
         // 绑定音频事件
         this.audio.addEventListener('timeupdate', () => this.updateProgress());
@@ -53,12 +56,9 @@ const Player = {
                     this.currentSong = cur;
                     // 只恢复 UI（不自动 play，尊重用户）
                     if (typeof this.updateQueueList === 'function') this.updateQueueList();
-                    const pCover = document.querySelector('.player-cover img');
-                    const pSong = document.querySelector('.player-song');
-                    const pArtist = document.querySelector('.player-artist');
-                    if (pCover) pCover.src = cur.coverUrl || '/images/default-cover.svg';
-                    if (pSong) pSong.textContent = cur.title;
-                    if (pArtist) pArtist.textContent = cur.artist;
+                    if (this._coverImg) this._coverImg.src = cur.coverUrl || '/images/default-cover.svg';
+                    if (this._songTitle) this._songTitle.textContent = cur.title;
+                    if (this._songArtist) this._songArtist.textContent = cur.artist;
                 }
             }
         } catch (e) { /* ignore */ }
@@ -336,9 +336,9 @@ const Player = {
         if (this._showProgress) this._showProgress();
 
         // 更新播放器UI
-        document.querySelector('.player-cover img').src = song.coverUrl || '/images/default-cover.svg';
-        document.querySelector('.player-song').textContent = song.title;
-        document.querySelector('.player-artist').textContent = song.artist;
+        if (this._coverImg) this._coverImg.src = song.coverUrl || '/images/default-cover.svg';
+        if (this._songTitle) this._songTitle.textContent = song.title;
+        if (this._songArtist) this._songArtist.textContent = song.artist;
 
         // 同步喜欢按钮状态
         this.updateLikeBtn(this.likedSongs.has(song.id));
@@ -490,11 +490,14 @@ const Player = {
     updateLikeBtn(liked) {
         const btn = document.getElementById('player-like-btn');
         if (!btn) return;
+        // 使用 innerHTML 切换 SVG 心形
+        const heartOutline = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+        const heartFilled = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
         if (liked) {
-            btn.textContent = '❤️';
+            btn.innerHTML = heartFilled;
             btn.className = 'player-like-btn liked';
         } else {
-            btn.textContent = '🤍';
+            btn.innerHTML = heartOutline;
             btn.className = 'player-like-btn';
         }
     },
@@ -562,7 +565,11 @@ const Player = {
 
     updatePlayButton() {
         const btn = document.querySelector('.play-btn');
-        btn.textContent = this.isPlaying ? '⏸' : '▶';
+        if (!btn) return;
+        // 使用 innerHTML 切换 SVG（stroke="currentColor" 由 CSS 控制颜色）
+        const playSVG = '<svg class="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+        const pauseSVG = '<svg class="icon-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+        btn.innerHTML = this.isPlaying ? pauseSVG : playSVG;
     },
 
     formatTime(seconds) {
@@ -734,7 +741,7 @@ function updateExternalPlayBtn(song) {
 function buildExternalUrl(song) {
     if (!song) return 'https://music.163.com/';
     if (song.externalUrl) return song.externalUrl;
-    var keyword = (song.title || '') + ' ' + (song.artist || '');
+    const keyword = (song.title || '') + ' ' + (song.artist || '');
     return 'https://music.163.com/#/search/m/?s=' + encodeURIComponent(keyword.trim());
 }
 
@@ -744,7 +751,7 @@ function buildExternalUrl(song) {
  */
 function safeOpenUrl(url) {
     if (!url || url === '#' || url === '') return;
-    var a = document.createElement('a');
+    const a = document.createElement('a');
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -759,14 +766,14 @@ function safeOpenUrl(url) {
  * 跳转网易云音乐搜索
  */
 function externalPlayDirect(btn) {
-    var title = btn.getAttribute('data-title') || '';
-    var artist = btn.getAttribute('data-artist') || '';
-    var keyword = (title + ' ' + artist).trim();
+    const title = btn.getAttribute('data-title') || '';
+    const artist = btn.getAttribute('data-artist') || '';
+    const keyword = (title + ' ' + artist).trim();
     if (!keyword) {
         showMessage('message-area', '暂无歌曲信息', 'error');
         return;
     }
-    var url = 'https://music.163.com/#/search/m/?s=' + encodeURIComponent(keyword);
+    const url = 'https://music.163.com/#/search/m/?s=' + encodeURIComponent(keyword);
     console.log('[外部播放] 跳转至:', url);
     window.location.href = url;
 }
@@ -777,7 +784,7 @@ function externalPlay(song) {
 
 // 从按钮 data 属性获取歌曲信息进行外部播放
 function externalPlayFromBtn(btn) {
-    var song = {
+    const song = {
         id: btn.getAttribute('data-song-id'),
         title: btn.getAttribute('data-song-title'),
         artist: btn.getAttribute('data-song-artist')
@@ -830,9 +837,9 @@ async function addToPlaylist(songId, playlistId) {
 
 async function removeFromPlaylist(event, btn) {
     event.stopPropagation();
-    var songId = btn.getAttribute('data-song-id');
+    const songId = btn.getAttribute('data-song-id');
     if (!songId) return;
-    var playlistId = PLAYLIST_ID || new URLSearchParams(window.location.search).get('playlistId');
+    const playlistId = PLAYLIST_ID || new URLSearchParams(window.location.search).get('playlistId');
     try {
         const formData = new URLSearchParams();
         formData.append('songId', songId);
@@ -977,9 +984,10 @@ function toggleLike(arg1, arg2, arg3) {
     const selector = `[data-song-id="${songId}"], [data-like-id="${songId}"]`;
     document.querySelectorAll(selector).forEach(el => {
         el.classList.toggle('liked', liked);
-        if (el.classList.contains('mini-btn')) {
-            el.textContent = liked ? '❤' : '♡';
-        }
+        // 使用 innerHTML 切换 SVG（stroke="currentColor" 由 CSS 控制颜色）
+        const heartOutline = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+        const heartFilled = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+        el.innerHTML = liked ? heartFilled : heartOutline;
     });
     // 同步播放器喜欢按钮
     if (Player.currentSong && String(Player.currentSong.id) === String(songId)) {
@@ -1080,3 +1088,50 @@ function showAddToPlaylist(songId) {
     const playlistId = prompt('请输入歌单ID（演示版）', '1');
     if (playlistId) addToPlaylist(songId, playlistId);
 }
+
+// ========== 统一事件委托（替代 th:onclick 中的变量嵌入，规避 Thymeleaf 3.1+ 安全机制） ==========
+document.addEventListener('click', function(e) {
+    // --- 按钮类 ---
+    const btn = e.target.closest('.mini-btn, .btn-icon-big');
+    if (btn) {
+        // 喜欢按钮：从 data-like-id 或 data-song-id 读取
+        if (btn.classList.contains('mini-btn-like')) {
+            e.stopPropagation();
+            toggleLike(btn, null);
+            return;
+        }
+        // 加入歌单按钮
+        if (btn.classList.contains('mini-btn-add')) {
+            e.stopPropagation();
+            const songId = btn.dataset.songId;
+            if (songId) showAddToPlaylist(songId);
+            return;
+        }
+        // 详情跳转按钮
+        if (btn.classList.contains('mini-btn-detail')) {
+            e.stopPropagation();
+            const songId = btn.dataset.songId;
+            if (songId) window.location.href = '/song/' + songId;
+            return;
+        }
+        // 歌曲详情页的"加入歌单"大按钮
+        if (btn.classList.contains('btn-add-playlist')) {
+            e.stopPropagation();
+            const songId = btn.dataset.songId;
+            if (songId) window.location.href = '/playlist/mine?addSong=' + songId;
+            return;
+        }
+    }
+
+    // --- 可点击歌曲卡片类 ---
+    const card = e.target.closest('.mini-song-playable');
+    if (card) {
+        const data = card.getAttribute('data-song');
+        if (data) {
+            try {
+                const song = JSON.parse(data);
+                playSong(song);
+            } catch (_) { /* ignore */ }
+        }
+    }
+});

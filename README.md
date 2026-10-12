@@ -86,12 +86,10 @@
 │
 ├── scripts/                       # 🛠 辅助脚本
 │   ├── gen_data.py               # 造用户 × 交互数据
-│   ├── add_sparse_users.py       # 造冷启动稀疏用户
 │   ├── eval.py                   # 离线评估（LOO + P@K + NDCG）
-│   ├── gen_seed_data.py          # 歌单种子数据
-│   ├── gen_kaiti_v2.py           # 开题报告生成
-│   ├── gen_experiment_doc.py     # 实验章节 Word 生成
-│   ├── test_api.ps1              # 41 条 API 集成测试
+│   ├── audit_api.ps1             # API 集成测试
+│   ├── benchmark_api.ps1         # API 性能基准测试
+│   ├── test_api.ps1              # API 集成测试
 │   └── gen_ppt.ps1               # 答辩 PPT 生成
 │
 ├── docs/                          # 📚 毕设文档
@@ -145,8 +143,8 @@ mvn spring-boot:run
 
 | 用户名 | 密码 | 角色 |
 |--------|------|------|
-| admin | 123456 | ROLE_ADMIN |
-| user | 123456 | ROLE_USER |
+| admin | admin123 | ROLE_ADMIN |
+| user | user123 | ROLE_USER |
 
 ### 6. 跑测试
 ```powershell

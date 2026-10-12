@@ -224,9 +224,8 @@
                     <div class="mini-song-list">
                         <div th:if="${likedSongs != null and not #lists.isEmpty(likedSongs)}"
                              th:each="s : ${likedSongs}"
-                             class="mini-song-item"
-                             th:data-song="${s.toJson()}"
-                             th:onclick="|var data=this.getAttribute('data-song'); if(data){try{var song=JSON.parse(data); playSong(song);}catch(e){}}|">
+                             class="mini-song-item mini-song-playable"
+                             th:data-song="${s.toJson()}">
                             <div class="mini-song-thumb">
                                 <img loading="lazy" th:src="${s.coverUrl}" alt="" onerror="this.src='/images/default-cover.svg'">
                             </div>

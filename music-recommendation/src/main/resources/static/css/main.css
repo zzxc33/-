@@ -252,7 +252,8 @@ body {
     position: relative;
 }
 
-.sidebar-nav a:hover {
+.sidebar-nav a:hover,
+.sidebar-footer a:hover {
     background: rgba(255, 255, 255, 0.04);
     color: var(--text-secondary);
 }
@@ -298,11 +299,6 @@ body {
     text-decoration: none;
     font-size: 13px;
     transition: all var(--transition-fast);
-}
-
-.sidebar-footer a:hover {
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-secondary);
 }
 
 /* 侧边栏底部特殊链接 */
@@ -422,7 +418,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    color: #fff;
+    color: var(--text-primary);
     font-weight: 600;
 }
 
@@ -550,7 +546,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 18px;
-    color: #fff;
+    color: var(--text-primary);
     opacity: 0;
     transform: translateY(10px) scale(0.9);
     transition: all 0.35s var(--ease-spring);
@@ -743,7 +739,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    color: #fff;
+    color: var(--text-primary);
     box-shadow: 0 4px 16px var(--amber-glow);
     transition: all var(--transition-base);
 }
@@ -1600,7 +1596,7 @@ body {
 }
 .playing-bar span {
     width: 3px;
-    background: var(--amber, #F59E0B);
+    background: var(--amber);
     border-radius: 2px;
     animation: playingBar 0.9s ease-in-out infinite;
 }
@@ -1610,11 +1606,6 @@ body {
 @keyframes playingBar {
     0%, 100% { transform: scaleY(0.35); }
     50%      { transform: scaleY(1); }
-}
-
-/* active 态 — 标题琥珀色 */
-.queue-item.active .queue-item-title {
-    color: var(--amber-light, #FBBF24);
 }
 
 /* 移除按钮 */
@@ -1679,7 +1670,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 40px;
-    color: #fff;
+    color: var(--text-primary);
     flex-shrink: 0;
     box-shadow: var(--shadow-glow-amber);
 }
@@ -1800,7 +1791,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    color: #fff;
+    color: var(--text-primary);
     flex-shrink: 0;
 }
 
@@ -1937,7 +1928,7 @@ body {
     cursor: pointer;
     transition: all var(--transition-base);
     text-decoration: none;
-    color: #fff;
+    color: var(--text-primary);
     position: relative;
     overflow: hidden;
 }
@@ -2001,7 +1992,7 @@ body {
     border-radius: var(--radius-md);
     font-size: 14px;
     font-weight: 500;
-    color: #fff;
+    color: var(--text-primary);
     opacity: 0;
     transform: translateY(-12px) scale(0.95);
     transition: all 0.35s var(--ease-spring);

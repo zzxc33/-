@@ -1,22 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>用户管理 - 管理员后台</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
-</head>
+<head th:replace="~{fragments/admin-head :: head(pageTitle='用户管理 - 管理员后台')}"></head>
 <body>
 <div class="admin-layout">
     <aside class="admin-sidebar">
         <div class="logo">
             <a href="/admin">
                 <div class="logo-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#F59E0B"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                 </div>
                 <div>
                     <div class="logo-text">Admin<span>Panel</span></div>
@@ -93,19 +84,19 @@
         <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
         <!-- 统计摘要 -->
-        <div style="display:flex; gap:16px; margin-bottom:20px; flex-wrap:wrap;">
-            <div style="background:#fff; border-radius:10px; padding:14px 20px; box-shadow:0 1px 4px rgba(0,0,0,.04); display:flex; align-items:center; gap:12px;">
-                <span style="font-size:24px;">👥</span>
+        <div class="user-stats-grid">
+            <div class="user-stat-card">
+                <span class="user-stat-emoji">👥</span>
                 <div>
-                    <div style="font-size:12px; color:#999;">总用户数</div>
-                    <div style="font-size:20px; font-weight:700; color:#1a1a2e;" th:text="${#lists.size(users)}">0</div>
+                    <div class="user-stat-label">总用户数</div>
+                    <div class="user-stat-number" th:text="${#lists.size(users)}">0</div>
                 </div>
             </div>
-            <div style="background:#fff; border-radius:10px; padding:14px 20px; box-shadow:0 1px 4px rgba(0,0,0,.04); display:flex; align-items:center; gap:12px;">
-                <span style="font-size:24px;">🛡️</span>
+            <div class="user-stat-card">
+                <span class="user-stat-emoji">🛡️</span>
                 <div>
-                    <div style="font-size:12px; color:#999;">管理员</div>
-                    <div style="font-size:20px; font-weight:700; color:#1a1a2e;">
+                    <div class="user-stat-label">管理员</div>
+                    <div class="user-stat-number">
                         <span th:text="${#lists.size(users)}"></span>
                         <script th:inline="javascript">
                             /*<![CDATA[*/
@@ -131,35 +122,35 @@
                             <th>手机号</th>
                             <th>角色</th>
                             <th>注册时间</th>
-                            <th style="text-align:center;width:160px;">操作</th>
+                            <th class="col-ops">操作</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="u : ${users}" th:attr="data-search='|${u.username} ${u.nickname} ${u.email}|'">
-                            <td style="font-weight:600;color:#1a1a2e;" th:text="${u.id}">1</td>
+                            <td class="col-id" th:text="${u.id}">1</td>
                             <td>
-                                <div style="display:flex;align-items:center;gap:10px;">
+                                <div class="col-user">
                                     <div class="user-avatar-sm" th:text="${#strings.substring(u.username, 0, 1)}">U</div>
                                     <span th:text="${u.username}">username</span>
                                 </div>
                             </td>
                             <td th:text="${u.nickname}">nickname</td>
                             <td>
-                                <span th:if="${u.email != null and !u.email.isEmpty()}" th:text="${u.email}" style="color:#666;">email</span>
-                                <span th:if="${u.email == null or u.email.isEmpty()}" style="color:#ccc;">—</span>
+                                <span th:if="${u.email != null and !u.email.isEmpty()}" th:text="${u.email}" class="text-muted-light">email</span>
+                                <span th:if="${u.email == null or u.email.isEmpty()}" class="text-muted-empty">—</span>
                             </td>
                             <td>
-                                <span th:if="${u.phone != null and !u.phone.isEmpty()}" th:text="${u.phone}" style="color:#666;">phone</span>
-                                <span th:if="${u.phone == null or u.phone.isEmpty()}" style="color:#ccc;">—</span>
+                                <span th:if="${u.phone != null and !u.phone.isEmpty()}" th:text="${u.phone}" class="text-muted-light">phone</span>
+                                <span th:if="${u.phone == null or u.phone.isEmpty()}" class="text-muted-empty">—</span>
                             </td>
                             <td>
                                 <span th:if="${u.role == 'ROLE_ADMIN'}" class="badge badge-admin">🛡️ 管理员</span>
                                 <span th:if="${u.role == 'ROLE_BANNED'}" class="badge badge-banned">🚫 封禁</span>
                                 <span th:if="${u.role != 'ROLE_ADMIN' and u.role != 'ROLE_BANNED'}" class="badge badge-user">👤 普通用户</span>
                             </td>
-                            <td style="color:#888;font-size:13px;" th:text="${#temporals.format(u.createdAt, 'yyyy-MM-dd HH:mm')}">date</td>
-                            <td style="text-align:center;">
-                                <div style="display:flex;gap:6px;justify-content:center;">
+                            <td class="col-time" th:text="${#temporals.format(u.createdAt, 'yyyy-MM-dd HH:mm')}">date</td>
+                            <td class="col-center">
+                                <div class="action-buttons">
                                     <!-- 编辑按钮 - 使用 data-* 属性代替 onclick 字符串拼接 -->
                                     <button class="btn-sm btn-warning edit-user-btn"
                                             th:attr="data-id=${u.id},
@@ -171,13 +162,13 @@
                                         ✏️ 编辑
                                     </button>
                                     <!-- 删除 -->
-                                    <form method="post" th:action="@{/admin/users/delete/{id}(id=${u.id})}" style="display:inline" onsubmit="return confirm('确定要删除用户「' + this.querySelector('input[type=hidden]')?.value + '」吗？\n该用户的所有评论等关联数据也将被删除。')">
+                                    <form method="post" th:action="@{/admin/users/delete/{id}(id=${u.id})}" class="form-inline" onsubmit="return confirm('确定要删除用户「' + this.querySelector('input[type=hidden]')?.value + '」吗？\n该用户的所有评论等关联数据也将被删除。')">
                                         <button type="submit" class="btn-sm btn-danger" th:disabled="${u.role == 'ROLE_ADMIN'}" th:title="${u.role == 'ROLE_ADMIN' ? '管理员不能被删除' : '删除该用户'}">
                                             🗑️ 删除
                                         </button>
                                     </form>
                                     <!-- 封禁/解封 -->
-                                    <form method="post" th:if="${u.role != 'ROLE_ADMIN'}" th:action="@{/admin/users/toggle-ban/{id}(id=${u.id})}" style="display:inline">
+                                    <form method="post" th:if="${u.role != 'ROLE_ADMIN'}" th:action="@{/admin/users/toggle-ban/{id}(id=${u.id})}" class="form-inline">
                                         <button type="submit" class="btn-sm" th:classappend="${u.role == 'ROLE_BANNED'} ? 'btn-success' : 'btn-info'"
                                                 th:text="${u.role == 'ROLE_BANNED'} ? '✅ 解封' : '🔒 封禁'"
                                                 th:title="${u.role == 'ROLE_BANNED'} ? '解封用户' : '封禁用户'">
@@ -187,10 +178,10 @@
                             </td>
                         </tr>
                         <!-- 空状态 -->
-                        <tr class="empty-row" style="display:none;" id="emptyRow">
+                        <tr class="empty-row row-hidden" id="emptyRow">
                             <td colspan="8">
-                                <div style="padding:32px;">
-                                    <div style="font-size:40px;margin-bottom:8px;">🔍</div>
+                                <div class="empty-row-users">
+                                    <div class="empty-icon-lg">🔍</div>
                                     <div>没有匹配的用户</div>
                                 </div>
                             </td>
@@ -201,7 +192,7 @@
         </div>
 
         <!-- 底部提示 -->
-        <div style="margin-top:16px;font-size:12px;color:#999;text-align:center;">
+        <div class="admin-footer-note">
             💡 提示：管理员账号不能被删除 · 点击用户名旁头像可快速复制用户名
         </div>
     </main>
@@ -221,7 +212,7 @@
 
                 <div class="form-group">
                     <label>密码 <span class="required" id="pwdRequired">*</span>
-                        <span style="color:#999;font-weight:400;font-size:12px;" id="passwordHint">（新增时必填）</span>
+                        <span class="pw-hint" id="passwordHint">（新增时必填）</span>
                     </label>
                     <input type="password" name="password" id="formPassword" placeholder="留空则不修改密码" autocomplete="new-password">
                 </div>

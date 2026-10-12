@@ -91,7 +91,9 @@
                                  style="width:48px;height:48px;object-fit:cover;border-radius:6px;" alt="">
                             <div th:if="${!song.coverUrl}"
                                  class="d-flex align-items-center justify-content-center bg-secondary text-white"
-                                 style="width:48px;height:48px;border-radius:6px;font-size:18px;">🎵</div>
+                                 style="width:48px;height:48px;border-radius:6px;">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                 </div>
                             <div class="flex-grow-1 min-w-0">
                                 <div class="text-white text-truncate" th:text="${song.title}"></div>
                                 <div class="text-white-50 small text-truncate" th:text="${song.artist}"></div>

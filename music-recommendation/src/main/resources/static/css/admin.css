@@ -91,7 +91,7 @@ a { text-decoration: none; color: inherit; }
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
 }
-.admin-sidebar .logo-icon svg { width: 18px; height: 18px; }
+.admin-sidebar .logo-icon svg { width: 18px; height: 18px; color: var(--amber); }
 .admin-sidebar .logo-text {
     font-family: 'Outfit', sans-serif;
     font-size: 17px;
@@ -657,6 +657,62 @@ a { text-decoration: none; color: inherit; }
     transform: translateY(-1px);
     box-shadow: 0 4px 16px rgba(245,158,11,0.45);
 }
+
+/* ============================================================
+   📋 Users Page — inline style 抽取的公共类
+   ============================================================ */
+.user-stats-grid {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.user-stat-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1a1a2e;
+}
+.user-stat-emoji { font-size: 24px; }
+.user-stat-label { font-size: 12px; color: #999; }
+.user-stat-number { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+
+/* 表格单元格 */
+.col-ops { text-align: center; width: 160px; }
+.col-id { font-weight: 600; color: #1a1a2e; }
+.col-user { display: flex; align-items: center; gap: 10px; }
+.col-time { color: #888; font-size: 13px; }
+.col-center { text-align: center; }
+.text-muted-light { color: #666; }
+.text-muted-empty { color: #ccc; }
+
+/* 操作按钮容器 */
+.action-buttons { display: flex; gap: 6px; justify-content: center; }
+
+/* 空状态 */
+.empty-row-users { padding: 32px; }
+.empty-icon-lg { font-size: 40px; margin-bottom: 8px; }
+
+/* 底部提示 */
+.admin-footer-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #999;
+    text-align: center;
+}
+
+/* 密码 hint */
+.pw-hint { color: #999; font-weight: 400; font-size: 12px; }
+
+/* 内联表单 */
+.form-inline { display: inline; }
+
+/* 空隐藏 */
+.row-hidden { display: none; }
 
 /* ============================================================
    📱 Responsive

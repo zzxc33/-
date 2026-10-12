@@ -2,6 +2,7 @@
   ========== fragments/player ==========
   底部音乐播放器
   使用方法：<th:replace="~{fragments/player :: player}">
+  SVG 图标：Lucide（stroke="currentColor"，通过 CSS 控制颜色）
 -->
 <div class="music-player" id="music-player" th:fragment="player">
     <div class="player-left">
@@ -12,15 +13,27 @@
             <div class="player-song">选择一首歌曲开始播放</div>
             <div class="player-artist">NIGHTFALL 深夜电台</div>
         </div>
-        <button class="player-like-btn" id="player-like-btn" title="喜欢当前歌曲" style="background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:18px;transition:all .2s;">🤍</button>
+        <button class="player-like-btn" id="player-like-btn" title="喜欢当前歌曲" style="background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;transition:all .2s;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
     </div>
     <div class="player-center">
         <div class="player-controls">
-            <button class="mode-btn" id="mode-btn" title="循环模式：列表循环">🔁</button>
-            <button class="prev-btn" title="上一首">⏮</button>
-            <button class="play-btn" title="播放/暂停">▶</button>
-            <button class="next-btn" title="下一首">⏭</button>
-            <button class="queue-btn" id="queue-btn" title="展开播放列表">☰</button>
+            <button class="mode-btn" id="mode-btn" title="循环模式：列表循环">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <button class="prev-btn" title="上一首">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg>
+            </button>
+            <button class="play-btn" title="播放/暂停">
+                <svg class="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <button class="next-btn" title="下一首">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg>
+            </button>
+            <button class="queue-btn" id="queue-btn" title="展开播放列表">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
         </div>
         <div class="player-progress">
             <span class="time player-current">0:00</span>
@@ -35,10 +48,13 @@
         <a class="external-play-btn" href="#" target="_blank" title="在网易云音乐播放"
            style="display:none; align-items:center; gap:5px; padding:6px 12px; background:rgba(245,158,11,.1); color:#F59E0B; text-decoration:none; border-radius:8px; font-size:12px; border:1px solid rgba(245,158,11,.2); transition:all .25s; font-weight:500; white-space:nowrap;"
            onmouseover="this.style.background='rgba(245,158,11,.2)'" onmouseout="this.style.background='rgba(245,158,11,.1)'">
-            🌐 外部播放
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            外部播放
         </a>
         <div class="volume-control">
-            <button title="音量">🔊</button>
+            <button title="音量">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
             <div class="volume-bar">
                 <div class="volume-fill" style="width: 70%"></div>
             </div>

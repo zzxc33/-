@@ -29,7 +29,7 @@
             <div th:if="${#lists.isEmpty(songs)}">
                 <div class="card">
                     <div class="empty-state">
-                        <div class="empty-icon">🎵</div>
+                        <div class="empty-icon"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
                         <h3>歌单还没有歌曲</h3>
                         <p>去发现页面添加喜欢的歌曲到歌单</p>
                         <a href="/song/search" class="btn btn-primary" style="margin-top: 16px;">🔍 发现音乐</a>
@@ -72,9 +72,9 @@
                         <td class="text-muted" th:text="${song.duration}">时长</td>
                         <td>
                             <div class="meta-actions" style="justify-content: flex-end;">
-                                <button class="mini-btn" th:data-like-id="${song.id}" th:onclick="|toggleLike(${song.id}, this)|" title="喜欢">♡</button>
-                                <button class="mini-btn" th:onclick="|event.stopPropagation(); window.location.href='/song/' + ${song.id}|" title="详情">↗</button>
-                                <button class="mini-btn" onclick="event.stopPropagation(); removeFromPlaylist(event, this)" title="移除" th:data-song-id="${song.id}">✕</button>
+                                <button class="mini-btn mini-btn-like" th:data-like-id="${song.id}" title="喜欢"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+                                <button class="mini-btn mini-btn-detail" th:data-song-id="${song.id}" title="详情"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></button>
+                                <button class="mini-btn" onclick="event.stopPropagation(); removeFromPlaylist(event, this)" title="移除" th:data-song-id="${song.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
                             </div>
                         </td>
                     </tr>
