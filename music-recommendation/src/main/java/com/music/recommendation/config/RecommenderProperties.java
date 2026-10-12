@@ -57,6 +57,8 @@ public class RecommenderProperties {
         private double popularity;
         /** 探索权重 */
         private double explore;
+        /** Node2Vec 异构图向量权重（第 6 路，可选） */
+        private double vector;
 
         public long getMinInteractions() { return minInteractions; }
         public void setMinInteractions(long minInteractions) { this.minInteractions = minInteractions; }
@@ -68,8 +70,10 @@ public class RecommenderProperties {
         public void setPopularity(double popularity) { this.popularity = popularity; }
         public double getExplore() { return explore; }
         public void setExplore(double explore) { this.explore = explore; }
+        public double getVector() { return vector; }
+        public void setVector(double vector) { this.vector = vector; }
 
-        public double sum() { return cf + cb + popularity + explore; }
+        public double sum() { return cf + cb + popularity + explore + vector; }
     }
 
     public static class Dynamic {

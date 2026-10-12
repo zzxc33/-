@@ -170,3 +170,14 @@ INSERT IGNORE INTO comments (song_id, user_id, content, like_count, created_at) 
 (1, 1, '编曲太精致了，副歌部分直接泪目。已加入循环歌单 🎧', 89, NOW() - INTERVAL 7 DAY);
 
 -- 歌單種子化由 DataInitializer 負責（更可靠，不受 SQL 腳本語法限制）
+
+-- ---------------------------------------------------------------------------
+-- Node2Vec 异构图向量表（由 scripts/train_node2vec.py 写入，Java 在线检索读取）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS song_vectors (
+    song_id    BIGINT PRIMARY KEY,
+    vector     TEXT NOT NULL,           -- JSON 数组 [0.123, -0.456, ...] (MySQL 5.5 兼容用 TEXT)
+    dim        INT NOT NULL,            -- 维度（方便 Java 侧校验）
+    trained_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_sv_song FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

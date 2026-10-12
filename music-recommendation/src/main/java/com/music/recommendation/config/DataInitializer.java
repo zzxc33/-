@@ -10,6 +10,8 @@ import com.music.recommendation.repository.SongRepository;
 import com.music.recommendation.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -21,6 +23,8 @@ import java.util.Map;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
 
     private final UserRepository userRepository;
     private final SongRepository songRepository;
@@ -60,7 +64,7 @@ public class DataInitializer implements CommandLineRunner {
         User admin = ensureUser("admin", "admin123", "系统管理员", "admin@music.com", "ROLE_ADMIN");
         User user = ensureUser("user", "user123", "普通用户", "user@music.com", "ROLE_USER");
 
-        // 4. 初始化歌單（如果不存在）
+        // 4. 初始化歌单（如果不存在）
         initPlaylists(admin, user);
     }
 
@@ -74,7 +78,7 @@ public class DataInitializer implements CommandLineRunner {
                 u.setEmail(email);
                 u.setRole(role);
                 User saved = userRepository.save(u);
-                System.out.println("✅ 默認賬號已創建：" + username + " / " + password);
+                log.info("默认账号已创建：user={}, role={}", username, role);
                 return saved;
             })
         );
@@ -83,23 +87,23 @@ public class DataInitializer implements CommandLineRunner {
     private void initPlaylists(User admin, User normalUser) {
         transactionTemplate.execute(status -> {
             if (playlistRepository.count() > 0) {
-                System.out.println("ℹ️ 歌單數據已存在，跳過種子化");
+                log.info("歌单数据已存在，跳过种子化");
                 return null;
             }
-            System.out.println("🚀 開始初始化示例歌單...");
+            log.info("开始初始化示例歌单...");
 
-            // 歌單定義 (name, description, coverUrl, owner, playCount)
-            // 後面的 Map 存 playlistId -> List<songId>
+            // 歌单定义 (name, description, coverUrl, owner, playCount)
+            // 后面的 Map 存 playlistId -> List<songId>
             Object[][] defs = {
-                {"周杰倫金曲精選", "Jay 出道以來最好聽的 14 首作品", "https://picsum.photos/seed/pl1/400/400", admin, 5680L},
-                {"民謠搖籃曲", "趙雷、樸樹、宋冬野、毛不易陪你度過安靜的夜晚", "https://picsum.photos/seed/pl2/400/400", normalUser, 3240L},
-                {"搖滾永恆經典", "Beyond、黑豹、Queen、Eagles、披頭士... 熱血沸騰的搖滾", "https://picsum.photos/seed/pl3/400/400", admin, 4890L},
-                {"輕音樂放鬆時刻", "李閏珉、久石讓、Pachelbel、巴赫", "https://picsum.photos/seed/pl4/400/400", normalUser, 2150L},
-                {"K歌必點金曲", "陳奕迅、張學友、林俊傑、梁靜茹", "https://picsum.photos/seed/pl5/400/400", admin, 7320L},
-                {"古風中國風", "許嵩、HITA、張碧晨、周杰倫的東方韻味", "https://picsum.photos/seed/pl6/400/400", normalUser, 1890L},
+                {"周杰伦金曲精选", "Jay 出道以来最好听的 14 首作品", "https://picsum.photos/seed/pl1/400/400", admin, 5680L},
+                {"民谣摇篮曲", "赵雷、朴树、宋冬野、毛不易陪你度过安静的夜晚", "https://picsum.photos/seed/pl2/400/400", normalUser, 3240L},
+                {"摇滚永恒经典", "Beyond、黑豹、Queen、Eagles、披头士... 热血沸腾的摇滚", "https://picsum.photos/seed/pl3/400/400", admin, 4890L},
+                {"轻音乐放松时刻", "李闰珉、久石让、Pachelbel、巴赫", "https://picsum.photos/seed/pl4/400/400", normalUser, 2150L},
+                {"K歌必点金曲", "陈奕迅、张学友、林俊杰、梁静茹", "https://picsum.photos/seed/pl5/400/400", admin, 7320L},
+                {"古风中国风", "许嵩、HITA、张碧晨、周杰伦的东方韵味", "https://picsum.photos/seed/pl6/400/400", normalUser, 1890L},
             };
 
-            // 每張歌單的 song_id 列表
+            // 每张歌单的 song_id 列表
             Map<Integer, int[]> songsMap = new HashMap<>();
             songsMap.put(0, new int[]{1, 2, 9, 15, 17, 18, 29, 30, 34, 41, 42, 57, 61, 66});
             songsMap.put(1, new int[]{5, 6, 13, 21, 22, 46, 47});
@@ -138,10 +142,10 @@ public class DataInitializer implements CommandLineRunner {
                         playlistSongRepository.save(ps);
                     }
                 }
-                System.out.println("  📋 歌單 #" + (i + 1) + " 已創建：" + pl.getName() + " (" + songIds.length + " 首)");
+                log.info("  歌单 #{} 已创建：{} ({} 首)", i + 1, pl.getName(), songIds.length);
             }
 
-            System.out.println("✅ 示例歌單初始化完成！");
+            log.info("示例歌单初始化完成");
             return null;
         });
     }
@@ -154,9 +158,9 @@ public class DataInitializer implements CommandLineRunner {
                 ).executeUpdate();
                 return null;
             });
-            System.out.println("✅ 数据库迁移：users 表已添加 role 列");
+            log.info("数据库迁移：users 表已添加 role 列");
         } catch (Exception e) {
-            System.out.println("ℹ️ 数据库迁移：role 列已存在，跳过");
+            log.info("数据库迁移：role 列已存在，跳过");
         }
     }
 }

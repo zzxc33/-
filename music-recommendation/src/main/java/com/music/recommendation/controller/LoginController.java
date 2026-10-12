@@ -3,6 +3,8 @@ package com.music.recommendation.controller;
 import com.music.recommendation.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +14,8 @@ import java.util.Map;
 
 @Controller
 public class LoginController {
+
+    private static final Logger log = LoggerFactory.getLogger(LoginController.class);
 
     private final UserService userService;
 
@@ -96,7 +100,7 @@ public class LoginController {
                 result.put("message", "用户名已存在");
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("注册失败", e);
             result.put("success", false);
             result.put("message", "注册失败：" + e.getMessage());
         }

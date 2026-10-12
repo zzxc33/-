@@ -6,18 +6,23 @@ import com.music.recommendation.repository.SongRepository;
 import com.music.recommendation.repository.UserRepository;
 import com.music.recommendation.service.SongService;
 import com.music.recommendation.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+
+    private static final Logger log = LoggerFactory.getLogger(AdminController.class);
 
     private final UserService userService;
     private final SongService songService;
@@ -96,7 +101,7 @@ public class AdminController {
                                          @RequestParam(required = false) String email,
                                          @RequestParam(required = false) String phone,
                                          @RequestParam(required = false) String role) {
-        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        Map<String, Object> result = new HashMap<>();
         try {
             if (id != null) {
                 // 编辑用户
@@ -116,6 +121,7 @@ public class AdminController {
                 result.put("message", "用户已创建");
             }
         } catch (Exception e) {
+            log.error("保存用户失败", e);
             result.put("success", false);
             result.put("message", "保存失败：" + e.getMessage());
         }
@@ -131,6 +137,7 @@ public class AdminController {
             songRepository.deleteById(id);
             redirectAttributes.addFlashAttribute("message", "歌曲已删除");
         } catch (Exception e) {
+            log.error("删除歌曲失败，id={}", id, e);
             redirectAttributes.addFlashAttribute("error", "删除失败：" + e.getMessage());
         }
         return "redirect:/admin/songs";
@@ -145,6 +152,7 @@ public class AdminController {
             userService.deleteUser(id);
             redirectAttributes.addFlashAttribute("message", "用户已删除");
         } catch (Exception e) {
+            log.error("删除用户失败，id={}", id, e);
             redirectAttributes.addFlashAttribute("error", "删除失败：" + e.getMessage());
         }
         return "redirect:/admin/users";
@@ -163,6 +171,7 @@ public class AdminController {
             String action = "ROLE_BANNED".equals(newRole) ? "已封禁" : "已解封";
             redirectAttributes.addFlashAttribute("message", "用户" + action);
         } catch (Exception e) {
+            log.error("封禁/解封用户失败，id={}", id, e);
             redirectAttributes.addFlashAttribute("error", "操作失败：" + e.getMessage());
         }
         return "redirect:/admin/users";
@@ -181,7 +190,7 @@ public class AdminController {
                                          @RequestParam(required = false) String duration,
                                          @RequestParam(required = false) String coverUrl,
                                          @RequestParam(required = false) String description) {
-        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        Map<String, Object> result = new HashMap<>();
         try {
             Song song = (id != null) ? songRepository.findById(id).orElse(new Song()) : new Song();
             song.setTitle(title);
@@ -197,6 +206,7 @@ public class AdminController {
             result.put("success", true);
             result.put("message", id != null ? "歌曲已更新" : "歌曲已添加");
         } catch (Exception e) {
+            log.error("保存歌曲失败，id={}", id, e);
             result.put("success", false);
             result.put("message", "保存失败：" + e.getMessage());
         }

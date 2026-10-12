@@ -18,13 +18,19 @@ import java.util.stream.Collectors;
 /**
  * 自适应混合推荐引擎
  *
+ * 六路融合（v3.0，新增 Node2Vec 异构图向量）：
+ *   1. ItemCF（基于物品的协同过滤）
+ *   2. ALS（隐因子矩阵分解）
+ *   3. ContentBased（内容/流派推荐）
+ *   4. Popularity（全局热度）
+ *   5. Explore（探索/新颖度）
+ *   6. Vector（Node2Vec 异构图向量相似度）
+ *
  * 核心改进（对比固定权重版）：
- *   1. 五档分档：按用户交互数 (0 / 4 / 11 / 31 / 101+) 自适应调整权重
+ *   1. 六档分档：按用户交互数自适应调整六路权重
  *   2. 动态因子：CF 返回 < N 首时自动降 CF → 转移给 CB+popularity
  *   3. 活跃度修正：7 天内活跃 → CF 加权；30 天沉寂 → CF 降权
- *   4. 全部权重阈值可在 application.yml 调整
- *
- * 论文可拓展：对比"固定权重 vs 自适应权重"的 Precision@K / Recall@K 差异
+ *   4. Node2Vec 可选降级：song_vectors 表空时 vector 权重自动归零
  */
 @Service
 @EnableConfigurationProperties(RecommenderProperties.class)
@@ -36,6 +42,7 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
     private final CollaborativeRecommender collaborativeRecommender;
     private final AlsRecommender alsRecommender;
     private final ContentBasedRecommender contentBasedRecommender;
+    private final VectorRecommender vectorRecommender;
     private final SongRepository songRepository;
     private final UserSongInteractionRepository interactionRepository;
     private final RecommenderProperties props;
@@ -43,12 +50,14 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
     public HybridRecommenderServiceImpl(CollaborativeRecommender collaborativeRecommender,
                                         AlsRecommender alsRecommender,
                                         ContentBasedRecommender contentBasedRecommender,
+                                        VectorRecommender vectorRecommender,
                                         SongRepository songRepository,
                                         UserSongInteractionRepository interactionRepository,
                                         RecommenderProperties props) {
         this.collaborativeRecommender = collaborativeRecommender;
         this.alsRecommender = alsRecommender;
         this.contentBasedRecommender = contentBasedRecommender;
+        this.vectorRecommender = vectorRecommender;
         this.songRepository = songRepository;
         this.interactionRepository = interactionRepository;
         this.props = props;
@@ -64,7 +73,7 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
         // === Step 1: 根据交互数量选基础档权重 ===
         RecommenderProperties.Tier tier = pickTier(interactionCount);
 
-        // === Step 2: 先跑 CF/ALS/CB，结果数量出来后再应用动态调整 ===
+        // === Step 2: 先跑各路，结果数量出来后再应用动态调整 ===
         Set<Long> interactedSongIds = new HashSet<>(interactionRepository.findSongIdsByUserId(userId));
         int candidateLimit = limit * 3;
         List<Song> collaborativeSongs = collaborativeRecommender.recommend(userId, candidateLimit);
@@ -72,32 +81,36 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
         List<Song> contentBasedSongs = contentBasedRecommender.recommend(userId, candidateLimit);
         List<Song> popularitySongs = getPopularityBasedRecommendations(candidateLimit, interactedSongIds);
         List<Song> exploreSongs = getExploreRecommendations(candidateLimit, interactedSongIds);
+        // Node2Vec 第 6 路：向量表为空时 isAvailable=false，这里返回空列表
+        List<Song> vectorSongs = vectorRecommender.recommend(userId, candidateLimit);
 
         if (collaborativeSongs.isEmpty() && alsSongs.isEmpty() && contentBasedSongs.isEmpty()
-                && popularitySongs.isEmpty() && exploreSongs.isEmpty()) {
+                && popularitySongs.isEmpty() && exploreSongs.isEmpty() && vectorSongs.isEmpty()) {
             return getColdStartRecommendations(limit);
         }
 
-        // === Step 3: 计算最终权重（基础档 + 动态因子） ===
+        // === Step 3: 计算最终权重（基础档 + 动态因子 + 向量可用性降级） ===
         WeightResult weights = computeFinalWeights(tier, userId, collaborativeSongs, alsSongs);
 
         log.info("[HybridAdaptive] userId={} interactions={} tierMin={} " +
-                        "→ CF={} ALS={} CB={} Pop={} Exp={} | cfSize={} alsSize={} cbSize={}",
+                        "→ CF={} ALS={} CB={} Pop={} Exp={} Vec={} | cfSize={} alsSize={} cbSize={} vecSize={}",
                 userId, interactionCount, tier.getMinInteractions(),
                 String.format("%.2f", weights.cf),
                 String.format("%.2f", weights.als),
                 String.format("%.2f", weights.cb),
                 String.format("%.2f", weights.popularity),
                 String.format("%.2f", weights.explore),
-                collaborativeSongs.size(), alsSongs.size(), contentBasedSongs.size());
+                String.format("%.2f", weights.vector),
+                collaborativeSongs.size(), alsSongs.size(), contentBasedSongs.size(), vectorSongs.size());
 
-        // === Step 4: 统一归一化加权融合 ===
+        // === Step 4: 统一归一化加权融合（六路） ===
         Map<Long, Double> scoreMap = new HashMap<>();
         rankAndScore(collaborativeSongs, weights.cf, candidateLimit, scoreMap);
         rankAndScore(alsSongs, weights.als, candidateLimit, scoreMap);
         rankAndScore(contentBasedSongs, weights.cb, candidateLimit, scoreMap);
         rankAndScore(popularitySongs, weights.popularity, candidateLimit, scoreMap);
         rankAndScore(exploreSongs, weights.explore, candidateLimit, scoreMap);
+        rankAndScore(vectorSongs, weights.vector, candidateLimit, scoreMap);
 
         // === Step 5: 批量加载 + 补齐（同旧版逻辑） ===
         List<Long> topIds = scoreMap.entrySet().stream()
@@ -161,14 +174,14 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
     }
 
     /**
-     * 最终权重 = 基础档 + CF/ALS 拆分 + 动态因子 + 活跃度 → 归一化
+     * 最终权重 = 基础档 + CF/ALS 拆分 + 动态因子 + 活跃度 + 向量可用性 → 归一化
      *
-     * 5 路融合: CF(邻居) + ALS(隐因子) + CB(内容) + Popularity(热度) + Explore(探索)
-     * CF 与 ALS 之间是互补关系：
-     *   - CF 基于邻居，能利用显式相似性，小用户群效果好
-     *   - ALS 基于隐因子矩阵分解，能捕捉低秩泛化模式
-     *   - 两者权重和 = 配置中的 cf（协同总权重）
-     *   - 默认 CF:ALS = 60:40；CF 空结果时向 ALS 倾斜
+     * 六路融合: CF(邻居) + ALS(隐因子) + CB(内容) + Popularity(热度) + Explore(探索) + Vector(Node2Vec)
+     *
+     * Vector 降级策略：
+     *   - song_vectors 表空时 vectorRecommender.isAvailable()=false → vector 权重归零
+     *   - 该权重值转移给 CB（内容推荐），不影响其他 5 路
+     *   - 这使得 Node2Vec 是一个"可选插件"：表空时引擎自动退化为 5 路，表有数据自动升级为 6 路
      */
     private WeightResult computeFinalWeights(RecommenderProperties.Tier tier,
                                              Long userId,
@@ -178,18 +191,21 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
         double cb = tier.getCb();
         double pop = tier.getPopularity();
         double exp = tier.getExplore();
+        double vec = tier.getVector();
+
+        // === Node2Vec 可用性降级 ===
+        if (!vectorRecommender.isAvailable()) {
+            log.info("[HybridAdaptive] Node2Vec 向量不可用，vec={} 转移给 CB", String.format("%.2f", vec));
+            cb += vec;
+            vec = 0;
+        }
 
         // === 先拆分 CF 为 CF邻居 + ALS隐因子 ===
-        // 数据驱动：ALS 在本数据集 N@10 ≈ 0.115，CF N@10 ≈ 0.55 — ALS 质量远不如 ItemCF
-        // 因此默认 CF 邻居权重为主（85%），ALS 只做辅助（15%）
-        // 注意：CF 空结果时不能像原逻辑那样向 ALS 倾斜（原假设"ALS 对稀疏更鲁棒"在本数据集不成立）
         double cfRatio = 0.85, alsRatio = 0.15;
         if (cfSongs.size() < props.getDynamic().getCfMinResults()) {
-            // CF 返回太少 → ALS 权重压到极低（ALS 也不鲁棒）
             cfRatio = 0.95; alsRatio = 0.05;
             log.debug("[HybridAdaptive] CF empty, minimize ALS ratio CF:ALS 0.85:0.15 → 0.95:0.05");
         }
-        // ALS 返回空 → ALS 权重直接清零
         if (alsSongs == null || alsSongs.isEmpty()) {
             alsRatio = 0.0;
             cfRatio = 1.0;
@@ -198,13 +214,11 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
         double als = cfTotal * alsRatio;
 
         // === 动态因子 ===
-        // CF 空结果惩罚（已经在上面通过调整 CF:ALS 比例解决大部分）
-        // 但如果 ALS 也没结果，再惩罚总协同权重
         double cfEmptyPenalty = 0;
         if (cfSongs.size() < props.getDynamic().getCfMinResults()) {
             cfEmptyPenalty = props.getDynamic().getCfEmptyPenalty();
             cf = cf * (1 - cfEmptyPenalty);
-            als = als * (1 - cfEmptyPenalty * 0.7); // ALS 只惩罚 70%
+            als = als * (1 - cfEmptyPenalty * 0.7);
             double shift = cfTotal * (cfRatio * cfEmptyPenalty + alsRatio * cfEmptyPenalty * 0.7);
             cb += shift * 0.6;
             pop += shift * 0.4;
@@ -215,13 +229,11 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
         if (lastOpt.isPresent()) {
             long daysAgo = ChronoUnit.DAYS.between(lastOpt.get(), LocalDateTime.now());
             if (daysAgo <= props.getDynamic().getActiveDays()) {
-                // 活跃：总协同信号加权（CF 和 ALS 同时受益）
                 double boost = props.getDynamic().getCfBoostActive();
                 cf = Math.min(cf + boost * cfRatio, 0.60);
                 als = Math.min(als + boost * alsRatio, 0.60);
                 exp = Math.max(exp - boost * 0.5, 0.02);
             } else if (daysAgo >= props.getDynamic().getInactiveDays()) {
-                // 沉寂：降总协同，提升探索
                 double penalty = props.getDynamic().getCfPenaltyInactive();
                 cf = Math.max(cf - penalty * cfRatio, 0.02);
                 als = Math.max(als - penalty * alsRatio, 0.02);
@@ -230,18 +242,19 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
         }
 
         // === 归一化到 1.0 ===
-        double total = cf + als + cb + pop + exp;
+        double total = cf + als + cb + pop + exp + vec;
         if (total > 0) {
-            cf /= total; als /= total; cb /= total; pop /= total; exp /= total;
+            cf /= total; als /= total; cb /= total; pop /= total; exp /= total; vec /= total;
         }
 
-        return new WeightResult(cf, als, cb, pop, exp);
+        return new WeightResult(cf, als, cb, pop, exp, vec);
     }
 
     private static class WeightResult {
-        final double cf, als, cb, popularity, explore;
-        WeightResult(double cf, double als, double cb, double popularity, double explore) {
-            this.cf = cf; this.als = als; this.cb = cb; this.popularity = popularity; this.explore = explore;
+        final double cf, als, cb, popularity, explore, vector;
+        WeightResult(double cf, double als, double cb, double popularity, double explore, double vector) {
+            this.cf = cf; this.als = als; this.cb = cb; this.popularity = popularity;
+            this.explore = explore; this.vector = vector;
         }
     }
 
