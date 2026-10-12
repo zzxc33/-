@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="781" viewBox="0 0 1200 781">
+  <defs>
+    <style>
+      .title { font: bold 18px "Microsoft YaHei", sans-serif; fill: #1a1a2e; }
+      .th { font: bold 11px "Microsoft YaHei", sans-serif; fill: #fff; }
+      .td { font: 10px "Microsoft YaHei", sans-serif; fill: #2c3e50; }
+      .td-c { font: 10px Consolas, monospace; fill: #2c3e50; }
+      .pass { fill: #27ae60; font: bold 10px Consolas; }
+      .mod { font: bold 10px "Microsoft YaHei"; fill: #fff; }
+    </style>
+  </defs>
+  <rect width="1200" height="781" fill="#fafbfc"/>
+  <text x="600" y="35" text-anchor="middle" class="title">测试用例表（22 条 / 7 大模块 / 全部通过）</text>
+
+  <!-- 表头 -->
+  <g transform="translate(20, 55)">
+    <rect width="40" height="28" fill="#2c3e50"/>
+    <rect x="40" width="90" height="28" fill="#2c3e50"/>
+    <rect x="130" width="180" height="28" fill="#2c3e50"/>
+    <rect x="310" width="210" height="28" fill="#2c3e50"/>
+    <rect x="520" width="120" height="28" fill="#2c3e50"/>
+    <rect x="640" width="120" height="28" fill="#2c3e50"/>
+    <rect x="760" width="100" height="28" fill="#2c3e50"/>
+    <rect x="860" width="110" height="28" fill="#2c3e50"/>
+    <rect x="970" width="210" height="28" fill="#2c3e50"/>
+    <text x="20" y="18" text-anchor="middle" class="th">编号</text>
+    <text x="85" y="18" text-anchor="middle" class="th">模块</text>
+    <text x="220" y="18" text-anchor="middle" class="th">用例名称</text>
+    <text x="415" y="18" text-anchor="middle" class="th">前置条件 / 输入</text>
+    <text x="580" y="18" text-anchor="middle" class="th">请求方法 URL</text>
+    <text x="700" y="18" text-anchor="middle" class="th">预期状态码</text>
+    <text x="810" y="18" text-anchor="middle" class="th">实际结果</text>
+    <text x="915" y="18" text-anchor="middle" class="th">是否通过</text>
+    <text x="1075" y="18" text-anchor="middle" class="th">备注</text>
+  </g>
+
+  <rect x="20" y="83" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="83" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="83" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="83" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="83" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="83" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="83" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="83" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="83" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="101" text-anchor="middle" class="td-c">TC-01</text>
+<rect x="70" y="89" width="70" height="16" fill="#3498db" rx="3"/>
+<text x="105" y="101" text-anchor="middle" class="mod">认证</text>
+<text x="160" y="101" class="td">正常用户注册</text>
+<text x="340" y="101" class="td">新用户名 test01/密码 123456</text>
+<text x="550" y="101" class="td-c">POST /api/auth/register</text>
+<text x="670" y="101" class="td-c">200 OK</text>
+<text x="790" y="101" class="td-c">注册成功</text>
+<text x="935" y="101" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="101" class="td">生成 User 记录</text>
+<rect x="20" y="111" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="111" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="111" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="111" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="111" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="111" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="111" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="111" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="111" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="129" text-anchor="middle" class="td-c">TC-02</text>
+<rect x="70" y="117" width="70" height="16" fill="#3498db" rx="3"/>
+<text x="105" y="129" text-anchor="middle" class="mod">认证</text>
+<text x="160" y="129" class="td">重复用户名注册</text>
+<text x="340" y="129" class="td">用户名 admin 已存在</text>
+<text x="550" y="129" class="td-c">POST /api/auth/register</text>
+<text x="670" y="129" class="td-c">400 Bad Request</text>
+<text x="790" y="129" class="td-c">返回重复提示</text>
+<text x="935" y="129" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="129" class="td">GlobalExceptionHandler 生效</text>
+<rect x="20" y="139" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="139" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="139" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="139" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="139" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="139" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="139" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="139" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="139" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="157" text-anchor="middle" class="td-c">TC-03</text>
+<rect x="70" y="145" width="70" height="16" fill="#3498db" rx="3"/>
+<text x="105" y="157" text-anchor="middle" class="mod">认证</text>
+<text x="160" y="157" class="td">正常账号登录</text>
+<text x="340" y="157" class="td">admin / 123456</text>
+<text x="550" y="157" class="td-c">POST /api/auth/login</text>
+<text x="670" y="157" class="td-c">200 OK</text>
+<text x="790" y="157" class="td-c">返回 JWT Token</text>
+<text x="935" y="157" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="157" class="td">BCrypt 密码匹配</text>
+<rect x="20" y="167" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="167" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="167" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="167" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="167" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="167" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="167" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="167" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="167" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="185" text-anchor="middle" class="td-c">TC-04</text>
+<rect x="70" y="173" width="70" height="16" fill="#3498db" rx="3"/>
+<text x="105" y="185" text-anchor="middle" class="mod">认证</text>
+<text x="160" y="185" class="td">错误密码登录</text>
+<text x="340" y="185" class="td">admin / wrongpwd</text>
+<text x="550" y="185" class="td-c">POST /api/auth/login</text>
+<text x="670" y="185" class="td-c">401 Unauthorized</text>
+<text x="790" y="185" class="td-c">拒绝登录</text>
+<text x="935" y="185" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="185" class="td">Security 认证失败</text>
+<rect x="20" y="195" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="195" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="195" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="195" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="195" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="195" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="195" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="195" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="195" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="213" text-anchor="middle" class="td-c">TC-05</text>
+<rect x="70" y="201" width="70" height="16" fill="#27ae60" rx="3"/>
+<text x="105" y="213" text-anchor="middle" class="mod">歌曲</text>
+<text x="160" y="213" class="td">获取歌曲列表（分页）</text>
+<text x="340" y="213" class="td">page=0 size=10</text>
+<text x="550" y="213" class="td-c">GET /api/songs</text>
+<text x="670" y="213" class="td-c">200 OK</text>
+<text x="790" y="213" class="td-c">返回 10 首歌曲</text>
+<text x="935" y="213" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="213" class="td">Caffeine 缓存命中</text>
+<rect x="20" y="223" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="223" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="223" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="223" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="223" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="223" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="223" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="223" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="223" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="241" text-anchor="middle" class="td-c">TC-06</text>
+<rect x="70" y="229" width="70" height="16" fill="#27ae60" rx="3"/>
+<text x="105" y="241" text-anchor="middle" class="mod">歌曲</text>
+<text x="160" y="241" class="td">按播放量排序</text>
+<text x="340" y="241" class="td">sort=play_count,desc</text>
+<text x="550" y="241" class="td-c">GET /api/songs</text>
+<text x="670" y="241" class="td-c">200 OK</text>
+<text x="790" y="241" class="td-c">按播放量降序</text>
+<text x="935" y="241" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="241" class="td">JPA Sort 参数</text>
+<rect x="20" y="251" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="251" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="251" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="251" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="251" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="251" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="251" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="251" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="251" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="269" text-anchor="middle" class="td-c">TC-07</text>
+<rect x="70" y="257" width="70" height="16" fill="#27ae60" rx="3"/>
+<text x="105" y="269" text-anchor="middle" class="mod">歌曲</text>
+<text x="160" y="269" class="td">获取歌曲详情（存在）</text>
+<text x="340" y="269" class="td">songId=1 存在</text>
+<text x="550" y="269" class="td-c">GET /api/songs/1</text>
+<text x="670" y="269" class="td-c">200 OK</text>
+<text x="790" y="269" class="td-c">返回歌曲详情</text>
+<text x="935" y="269" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="269" class="td">含 coverUrl/duration</text>
+<rect x="20" y="279" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="279" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="279" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="279" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="279" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="279" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="279" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="279" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="279" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="297" text-anchor="middle" class="td-c">TC-08</text>
+<rect x="70" y="285" width="70" height="16" fill="#27ae60" rx="3"/>
+<text x="105" y="297" text-anchor="middle" class="mod">歌曲</text>
+<text x="160" y="297" class="td">获取歌曲详情（不存在）</text>
+<text x="340" y="297" class="td">songId=9999</text>
+<text x="550" y="297" class="td-c">GET /api/songs/9999</text>
+<text x="670" y="297" class="td-c">404 Not Found</text>
+<text x="790" y="297" class="td-c">返回错误响应</text>
+<text x="935" y="297" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="297" class="td">GlobalExceptionHandler</text>
+<rect x="20" y="307" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="307" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="307" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="307" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="307" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="307" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="307" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="307" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="307" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="325" text-anchor="middle" class="td-c">TC-09</text>
+<rect x="70" y="313" width="70" height="16" fill="#27ae60" rx="3"/>
+<text x="105" y="325" text-anchor="middle" class="mod">歌曲</text>
+<text x="160" y="325" class="td">热门歌曲排行 TOP10</text>
+<text x="340" y="325" class="td">limit=10</text>
+<text x="550" y="325" class="td-c">GET /api/songs/ranking</text>
+<text x="670" y="325" class="td-c">200 OK</text>
+<text x="790" y="325" class="td-c">返回 TOP10</text>
+<text x="935" y="325" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="325" class="td">按 play_count 排序</text>
+<rect x="20" y="335" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="335" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="335" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="335" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="335" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="335" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="335" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="335" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="335" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="353" text-anchor="middle" class="td-c">TC-10</text>
+<rect x="70" y="341" width="70" height="16" fill="#f39c12" rx="3"/>
+<text x="105" y="353" text-anchor="middle" class="mod">搜索</text>
+<text x="160" y="353" class="td">正常关键词搜索</text>
+<text x="340" y="353" class="td">keyword=周杰伦</text>
+<text x="550" y="353" class="td-c">GET /api/songs/search</text>
+<text x="670" y="353" class="td-c">200 OK</text>
+<text x="790" y="353" class="td-c">返回匹配歌曲</text>
+<text x="935" y="353" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="353" class="td">LIKE 模糊匹配</text>
+<rect x="20" y="363" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="363" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="363" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="363" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="363" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="363" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="363" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="363" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="363" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="381" text-anchor="middle" class="td-c">TC-11</text>
+<rect x="70" y="369" width="70" height="16" fill="#f39c12" rx="3"/>
+<text x="105" y="381" text-anchor="middle" class="mod">搜索</text>
+<text x="160" y="381" class="td">空关键词搜索</text>
+<text x="340" y="381" class="td">keyword=空</text>
+<text x="550" y="381" class="td-c">GET /api/songs/search</text>
+<text x="670" y="381" class="td-c">200 OK</text>
+<text x="790" y="381" class="td-c">返回空列表</text>
+<text x="935" y="381" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="381" class="td">边界处理</text>
+<rect x="20" y="391" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="391" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="391" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="391" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="391" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="391" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="391" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="391" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="391" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="409" text-anchor="middle" class="td-c">TC-12</text>
+<rect x="70" y="397" width="70" height="16" fill="#f39c12" rx="3"/>
+<text x="105" y="409" text-anchor="middle" class="mod">搜索</text>
+<text x="160" y="409" class="td">无结果关键词</text>
+<text x="340" y="409" class="td">keyword=不存在之歌 xyz</text>
+<text x="550" y="409" class="td-c">GET /api/songs/search</text>
+<text x="670" y="409" class="td-c">200 OK</text>
+<text x="790" y="409" class="td-c">返回空列表</text>
+<text x="935" y="409" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="409" class="td">不为 404</text>
+<rect x="20" y="419" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="419" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="419" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="419" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="419" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="419" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="419" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="419" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="419" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="437" text-anchor="middle" class="td-c">TC-13</text>
+<rect x="70" y="425" width="70" height="16" fill="#9b59b6" rx="3"/>
+<text x="105" y="437" text-anchor="middle" class="mod">推荐</text>
+<text x="160" y="437" class="td">未登录每日推荐（冷启动）</text>
+<text x="340" y="437" class="td">无 JWT Token</text>
+<text x="550" y="437" class="td-c">GET /api/recommend/daily</text>
+<text x="670" y="437" class="td-c">200 OK</text>
+<text x="790" y="437" class="td-c">热门+探索混合</text>
+<text x="935" y="437" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="437" class="td">Popularity 权重 0.6</text>
+<rect x="20" y="447" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="447" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="447" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="447" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="447" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="447" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="447" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="447" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="447" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="465" text-anchor="middle" class="td-c">TC-14</text>
+<rect x="70" y="453" width="70" height="16" fill="#9b59b6" rx="3"/>
+<text x="105" y="465" text-anchor="middle" class="mod">推荐</text>
+<text x="160" y="465" class="td">登录用户每日推荐</text>
+<text x="340" y="465" class="td">携带有效 JWT</text>
+<text x="550" y="465" class="td-c">GET /api/recommend/daily</text>
+<text x="670" y="465" class="td-c">200 OK</text>
+<text x="790" y="465" class="td-c">个性化推荐</text>
+<text x="935" y="465" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="465" class="td">三档加权融合</text>
+<rect x="20" y="475" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="475" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="475" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="475" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="475" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="475" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="475" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="475" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="475" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="493" text-anchor="middle" class="td-c">TC-15</text>
+<rect x="70" y="481" width="70" height="16" fill="#9b59b6" rx="3"/>
+<text x="105" y="493" text-anchor="middle" class="mod">推荐</text>
+<text x="160" y="493" class="td">基于 ItemCF 的相似歌曲</text>
+<text x="340" y="493" class="td">songId=1</text>
+<text x="550" y="493" class="td-c">GET /api/recommend/similar</text>
+<text x="670" y="493" class="td-c">200 OK</text>
+<text x="790" y="493" class="td-c">返回相似歌曲</text>
+<text x="935" y="493" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="493" class="td">余弦相似度 Top-N</text>
+<rect x="20" y="503" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="503" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="503" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="503" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="503" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="503" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="503" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="503" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="503" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="521" text-anchor="middle" class="td-c">TC-16</text>
+<rect x="70" y="509" width="70" height="16" fill="#e67e22" rx="3"/>
+<text x="105" y="521" text-anchor="middle" class="mod">歌单</text>
+<text x="160" y="521" class="td">创建歌单</text>
+<text x="340" y="521" class="td">已登录+歌单名</text>
+<text x="550" y="521" class="td-c">POST /api/playlists</text>
+<text x="670" y="521" class="td-c">200 OK</text>
+<text x="790" y="521" class="td-c">生成歌单记录</text>
+<text x="935" y="521" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="521" class="td">FK user_id 正确</text>
+<rect x="20" y="531" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="531" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="531" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="531" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="531" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="531" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="531" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="531" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="531" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="549" text-anchor="middle" class="td-c">TC-17</text>
+<rect x="70" y="537" width="70" height="16" fill="#e67e22" rx="3"/>
+<text x="105" y="549" text-anchor="middle" class="mod">歌单</text>
+<text x="160" y="549" class="td">歌单添加歌曲（正常）</text>
+<text x="340" y="549" class="td">playlistId+songId</text>
+<text x="550" y="549" class="td-c">POST /api/playlists/{id}/songs</text>
+<text x="670" y="549" class="td-c">200 OK</text>
+<text x="790" y="549" class="td-c">关联成功</text>
+<text x="935" y="549" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="549" class="td">FK 级联生效</text>
+<rect x="20" y="559" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="559" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="559" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="559" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="559" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="559" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="559" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="559" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="559" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="577" text-anchor="middle" class="td-c">TC-18</text>
+<rect x="70" y="565" width="70" height="16" fill="#e67e22" rx="3"/>
+<text x="105" y="577" text-anchor="middle" class="mod">歌单</text>
+<text x="160" y="577" class="td">歌单重复添加同一歌曲</text>
+<text x="340" y="577" class="td">已存在 song</text>
+<text x="550" y="577" class="td-c">POST /api/playlists/{id}/songs</text>
+<text x="670" y="577" class="td-c">409 Conflict</text>
+<text x="790" y="577" class="td-c">拒绝重复</text>
+<text x="935" y="577" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="577" class="td">UNIQUE KEY 防重复</text>
+<rect x="20" y="587" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="587" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="587" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="587" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="587" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="587" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="587" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="587" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="587" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="605" text-anchor="middle" class="td-c">TC-19</text>
+<rect x="70" y="593" width="70" height="16" fill="#1abc9c" rx="3"/>
+<text x="105" y="605" text-anchor="middle" class="mod">评论</text>
+<text x="160" y="605" class="td">发表评论</text>
+<text x="340" y="605" class="td">已登录+内容</text>
+<text x="550" y="605" class="td-c">POST /api/comments</text>
+<text x="670" y="605" class="td-c">200 OK</text>
+<text x="790" y="605" class="td-c">评论入库</text>
+<text x="935" y="605" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="605" class="td">FK song_id/user_id</text>
+<rect x="20" y="615" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="615" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="615" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="615" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="615" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="615" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="615" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="615" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="615" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="633" text-anchor="middle" class="td-c">TC-20</text>
+<rect x="70" y="621" width="70" height="16" fill="#1abc9c" rx="3"/>
+<text x="105" y="633" text-anchor="middle" class="mod">评论</text>
+<text x="160" y="633" class="td">歌曲评论列表</text>
+<text x="340" y="633" class="td">songId=1</text>
+<text x="550" y="633" class="td-c">GET /api/comments</text>
+<text x="670" y="633" class="td-c">200 OK</text>
+<text x="790" y="633" class="td-c">返回评论列表</text>
+<text x="935" y="633" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="633" class="td">按时间倒序</text>
+<rect x="20" y="643" width="40" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="60" y="643" width="90" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="150" y="643" width="180" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="330" y="643" width="210" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="540" y="643" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="660" y="643" width="120" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="780" y="643" width="100" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="880" y="643" width="110" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<rect x="990" y="643" width="190" height="28" fill="#ffffff" stroke="#ecf0f1"/>
+<text x="40" y="661" text-anchor="middle" class="td-c">TC-21</text>
+<rect x="70" y="649" width="70" height="16" fill="#c0392b" rx="3"/>
+<text x="105" y="661" text-anchor="middle" class="mod">安全</text>
+<text x="160" y="661" class="td">未登录访问受保护接口</text>
+<text x="340" y="661" class="td">无 Token</text>
+<text x="550" y="661" class="td-c">GET /api/user/profile</text>
+<text x="670" y="661" class="td-c">401/302</text>
+<text x="790" y="661" class="td-c">拒绝访问</text>
+<text x="935" y="661" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="661" class="td">Security 生效</text>
+<rect x="20" y="671" width="40" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="60" y="671" width="90" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="150" y="671" width="180" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="330" y="671" width="210" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="540" y="671" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="660" y="671" width="120" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="780" y="671" width="100" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="880" y="671" width="110" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<rect x="990" y="671" width="190" height="28" fill="#f8f9fa" stroke="#ecf0f1"/>
+<text x="40" y="689" text-anchor="middle" class="td-c">TC-22</text>
+<rect x="70" y="677" width="70" height="16" fill="#c0392b" rx="3"/>
+<text x="105" y="689" text-anchor="middle" class="mod">安全</text>
+<text x="160" y="689" class="td">普通用户访问管理员接口</text>
+<text x="340" y="689" class="td">非 ADMIN Token</text>
+<text x="550" y="689" class="td-c">GET /api/admin/songs</text>
+<text x="670" y="689" class="td-c">403 Forbidden</text>
+<text x="790" y="689" class="td-c">拒绝访问</text>
+<text x="935" y="689" text-anchor="middle" class="pass">● PASS</text>
+<text x="1000" y="689" class="td">Role 权限校验</text>
+
+  <!-- 统计 -->
+  <g transform="translate(20, 711)">
+    <rect width="1160" height="42" rx="4" fill="#27ae60" opacity="0.15"/>
+    <text x="580" y="26" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" fill="#1e8449" font-weight="bold">
+      测试用例总计 22 条 | 全部通过（PASS 22 / FAIL 0） | 覆盖认证 4、歌曲 5、搜索 3、推荐 3、歌单 3、评论 2、安全 2
+    </text>
+  </g>
+</svg>

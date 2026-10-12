@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740">
+  <defs>
+    <style>
+      .title { font: bold 18px "Microsoft YaHei", "SimHei", sans-serif; fill: #1a1a2e; }
+      .pkg-name { font: bold 15px "Microsoft YaHei", "SimHei", sans-serif; fill: #fff; }
+      .subpkg-name { font: bold 13px "Microsoft YaHei", sans-serif; fill: #2c3e50; }
+      .cls { font: 12px Consolas, monospace; fill: #34495e; }
+      .cls-impl { font: 12px Consolas, monospace; fill: #27ae60; }
+      .cls-ctrl { font: 12px Consolas, monospace; fill: #e67e22; }
+      .cls-entity { font: 12px Consolas, monospace; fill: #8e44ad; }
+      .cls-repo { font: 12px Consolas, monospace; fill: #c0392b; }
+      .cls-config { font: 12px Consolas, monospace; fill: #16a085; }
+      .cls-common { font: 12px Consolas, monospace; fill: #2980b9; }
+      .cls-main { font: bold 13px Consolas, monospace; fill: #c0392b; }
+      .legend-item { font: 12px "Microsoft YaHei", sans-serif; }
+    </style>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1160" height="740" fill="#fafbfc"/>
+
+  <!-- 标题 -->
+  <text x="580" y="35" text-anchor="middle" class="title">com.music.recommendation 包结构总览</text>
+
+  <!-- 图例 -->
+  <g transform="translate(30, 55)">
+    <rect x="0" y="0" width="14" height="14" fill="#fff" stroke="#bdc3c7"/>
+    <text x="22" y="12" class="legend-item">Entity 实体</text>
+    <rect x="110" y="0" width="14" height="14" fill="#fff" stroke="#bdc3c7"/>
+    <text x="132" y="12" class="cls-ctrl">Controller</text>
+    <rect x="230" y="0" width="14" height="14" fill="#fff" stroke="#bdc3c7"/>
+    <text x="252" y="12" class="cls-impl">ServiceImpl</text>
+    <rect x="370" y="0" width="14" height="14" fill="#fff" stroke="#bdc3c7"/>
+    <text x="392" y="12" class="cls-repo">Repository</text>
+    <rect x="500" y="0" width="14" height="14" fill="#fff" stroke="#bdc3c7"/>
+    <text x="522" y="12" class="cls-config">Config</text>
+    <rect x="610" y="0" width="14" height="14" fill="#fff" stroke="#bdc3c7"/>
+    <text x="632" y="12" class="cls-common">Common</text>
+  </g>
+
+  <!-- ================ 根包 ================ -->
+  <g transform="translate(450, 100)">
+    <rect width="260" height="34" rx="6" fill="#2c3e50"/>
+    <text x="130" y="22" text-anchor="middle" class="pkg-name">com.music.recommendation</text>
+  </g>
+  <g transform="translate(460, 145)">
+    <text class="cls-main">MusicRecommendationApplication.java  ★ 启动类</text>
+  </g>
+
+  <!-- ================ Controller 包 ================ -->
+  <g transform="translate(40, 200)">
+    <rect width="230" height="30" rx="6" fill="#e67e22"/>
+    <text x="115" y="20" text-anchor="middle" class="pkg-name">controller（控制层）</text>
+    <rect width="230" height="290" fill="#fff" stroke="#e67e22" stroke-width="1" stroke-dasharray="4,2" rx="6"/>
+    <g transform="translate(12, 42)" class="cls-ctrl">
+      <text>├─ HomeController.java</text>
+      <text x="0" y="22">├─ LoginController.java</text>
+      <text x="0" y="44">├─ AuthApiController.java</text>
+      <text x="0" y="66">├─ SongController.java</text>
+      <text x="0" y="88">├─ PlaylistController.java</text>
+      <text x="0" y="110">├─ RecommendController.java</text>
+      <text x="0" y="132">├─ AdminController.java</text>
+      <text x="0" y="154">├─ AdminRecommendController.java</text>
+      <text x="0" y="176">├─ ArtistController.java</text>
+      <text x="0" y="198">├─ CaptchaController.java</text>
+      <text x="0" y="220">├─ ProfileController.java</text>
+      <text x="0" y="242">├─ MusicApiController.java</text>
+      <text x="0" y="264">├─ VectorRecommendController.java</text>
+      <text x="0" y="286">└─ UserStatsController.java</text>
+    </g>
+  </g>
+
+  <!-- ================ Service 包 ================ -->
+  <g transform="translate(300, 200)">
+    <rect width="230" height="30" rx="6" fill="#27ae60"/>
+    <text x="115" y="20" text-anchor="middle" class="pkg-name">service（业务层）</text>
+    <rect width="230" height="210" fill="#fff" stroke="#27ae60" stroke-width="1" stroke-dasharray="4,2" rx="6"/>
+    <g transform="translate(12, 42)">
+      <text class="cls">├─ SongService.java（接口）</text>
+      <text class="cls-impl" x="0" y="22">├─ SongServiceImpl.java</text>
+      <text class="cls" x="0" y="44">├─ PlaylistService.java（接口）</text>
+      <text class="cls-impl" x="0" y="66">├─ PlaylistServiceImpl.java</text>
+      <text class="cls" x="0" y="88">├─ UserService.java（接口）</text>
+      <text class="cls-impl" x="0" y="110">├─ UserServiceImpl.java</text>
+      <text class="cls-impl" x="0" y="132">└─ CustomUserDetailsService.java</text>
+      <rect x="-8" y="152" width="214" height="46" fill="#ecf7f0" stroke="#27ae60" stroke-dasharray="3,2" rx="4"/>
+      <text x="4" y="168" class="subpkg-name">└─ recommendation（推荐子包）</text>
+      <text x="4" y="188" class="cls">HybridRecommenderService / Impl</text>
+    </g>
+  </g>
+
+  <!-- ================ Repository 包 ================ -->
+  <g transform="translate(560, 200)">
+    <rect width="210" height="30" rx="6" fill="#c0392b"/>
+    <text x="105" y="20" text-anchor="middle" class="pkg-name">repository（持久层）</text>
+    <rect width="210" height="188" fill="#fff" stroke="#c0392b" stroke-width="1" stroke-dasharray="4,2" rx="6"/>
+    <g transform="translate(12, 42)" class="cls-repo">
+      <text>├─ UserRepository.java</text>
+      <text x="0" y="22">├─ SongRepository.java</text>
+      <text x="0" y="44">├─ PlaylistRepository.java</text>
+      <text x="0" y="66">├─ PlaylistSongRepository.java</text>
+      <text x="0" y="88">├─ UserSongInteractionRepository.java</text>
+      <text x="0" y="110">├─ CommentRepository.java</text>
+      <text x="0" y="132">└─ SongVectorRepository.java</text>
+    </g>
+  </g>
+
+  <!-- ================ Entity 包 ================ -->
+  <g transform="translate(810, 200)">
+    <rect width="200" height="30" rx="6" fill="#8e44ad"/>
+    <text x="100" y="20" text-anchor="middle" class="pkg-name">entity（实体层）</text>
+    <rect width="200" height="188" fill="#fff" stroke="#8e44ad" stroke-width="1" stroke-dasharray="4,2" rx="6"/>
+    <g transform="translate(12, 42)" class="cls-entity">
+      <text>├─ User.java</text>
+      <text x="0" y="22">├─ Song.java</text>
+      <text x="0" y="44">├─ Playlist.java</text>
+      <text x="0" y="66">├─ PlaylistSong.java</text>
+      <text x="0" y="88">├─ UserSongInteraction.java</text>
+      <text x="0" y="110">├─ Comment.java</text>
+      <text x="0" y="132">└─ SongVector.java</text>
+    </g>
+  </g>
+
+  <!-- ================ Service.recommendation 子包展开 ================ -->
+  <g transform="translate(300, 470)">
+    <rect width="460" height="240" rx="6" fill="#ecf7f0" stroke="#27ae60" stroke-width="1.5"/>
+    <rect width="460" height="28" rx="6" fill="#27ae60"/>
+    <text x="230" y="19" text-anchor="middle" class="pkg-name">service.recommendation（六路混合推荐引擎）</text>
+    <g transform="translate(16, 46)">
+      <rect width="428" height="40" fill="#fff" stroke="#bdc3c7" rx="4"/>
+      <text x="214" y="25" text-anchor="middle" class="cls-impl">HybridRecommenderServiceImpl.java  ★ 主入口（三档加权融合）</text>
+    </g>
+    <g transform="translate(16, 96)">
+      <text class="subpkg-name">六路推荐算法实现类：</text>
+      <text x="0" y="22" class="cls">CollaborativeRecommender.java（ItemCF 物品协同过滤）</text>
+      <text x="0" y="42" class="cls">AlsRecommender.java（ALS 交替最小二乘法）</text>
+      <text x="0" y="62" class="cls">ContentBasedRecommender.java（基于内容）</text>
+      <text x="0" y="82" class="cls">VectorRecommenderServiceImpl.java（Node2Vec 向量推荐）</text>
+      <text x="0" y="108" class="cls-common">HybridRecommenderService.java（接口）</text>
+      <text x="0" y="128" class="cls-common">RecommendationEvaluator.java（评估器）</text>
+    </g>
+  </g>
+
+  <!-- ================ Config 包 ================ -->
+  <g transform="translate(40, 520)">
+    <rect width="220" height="30" rx="6" fill="#16a085"/>
+    <text x="110" y="20" text-anchor="middle" class="pkg-name">config（配置层）</text>
+    <rect width="220" height="178" fill="#fff" stroke="#16a085" stroke-width="1" stroke-dasharray="4,2" rx="6"/>
+    <g transform="translate(12, 42)" class="cls-config">
+      <text>├─ SecurityConfig.java（Spring Security）</text>
+      <text x="0" y="22">├─ DataInitializer.java（种子数据）</text>
+      <text x="0" y="44">├─ GlobalExceptionHandler.java</text>
+      <text x="0" y="66">├─ JwtAuthFilter.java</text>
+      <text x="0" y="88">├─ KaptchaConfig.java</text>
+      <text x="0" y="110">└─ RecommenderProperties.java</text>
+    </g>
+  </g>
+
+  <!-- ================ Common 包 ================ -->
+  <g transform="translate(810, 470)">
+    <rect width="200" height="30" rx="6" fill="#2980b9"/>
+    <text x="100" y="20" text-anchor="middle" class="pkg-name">common（通用工具）</text>
+    <rect width="200" height="72" fill="#fff" stroke="#2980b9" stroke-width="1" stroke-dasharray="4,2" rx="6"/>
+    <g transform="translate(12, 42)" class="cls-common">
+      <text>└─ ApiResponse.java</text>
+      <text x="0" y="18">统一响应封装</text>
+    </g>
+  </g>
+
+  <!-- ================ 层级关系说明 ================ -->
+  <g transform="translate(810, 560)">
+    <rect width="310" height="150" rx="6" fill="#fff" stroke="#bdc3c7"/>
+    <text x="155" y="20" text-anchor="middle" class="subpkg-name">分层架构调用关系</text>
+    <line x1="30" y1="32" x2="280" y2="32" stroke="#bdc3c7"/>
+    <text x="30" y="55" class="cls-ctrl">Controller  ──调用──▶  Service  ──调用──▶  Repository</text>
+    <text x="30" y="75" class="cls">  │                 │                              │</text>
+    <text x="30" y="95" class="cls">  ▼                 ▼                              ▼</text>
+    <text x="30" y="115" class="cls"> Thymeleaf      Service Impl                   MySQL DB</text>
+    <text x="30" y="135" class="cls">  Templates      + 推荐引擎 (6路融合)           (JPA)</text>
+  </g>
+
+  <!-- 连接箭头 -->
+  <g stroke="#95a5a6" stroke-width="1.5" fill="none" opacity="0.6">
+    <!-- 根包 → controller -->
+    <path d="M 580 134 L 155 160 L 155 200"/>
+    <!-- 根包 → service -->
+    <path d="M 580 134 L 415 160 L 415 200"/>
+    <!-- 根包 → repository -->
+    <path d="M 580 134 L 665 160 L 665 200"/>
+    <!-- 根包 → entity -->
+    <path d="M 580 134 L 910 160 L 910 200"/>
+  </g>
+</svg>

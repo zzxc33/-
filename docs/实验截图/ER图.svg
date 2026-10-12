@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780">
+  <defs>
+    <style>
+      .title { font: bold 18px "Microsoft YaHei", "SimHei", sans-serif; fill: #1a1a2e; }
+      .tbl-head { font: bold 14px "Microsoft YaHei", "SimHei", sans-serif; fill: #fff; }
+      .pk { font: 12px Consolas, monospace; fill: #c0392b; font-weight: bold; }
+      .fk { font: 12px Consolas, monospace; fill: #2980b9; font-weight: bold; }
+      .col { font: 12px Consolas, monospace; fill: #333; }
+      .type { font: 11px Consolas, monospace; fill: #888; }
+      .legend { font: 13px "Microsoft YaHei", sans-serif; fill: #555; }
+      table rect.header { fill: #2c3e50; rx: 6; ry: 6; }
+      table rect.body { fill: #ffffff; stroke: #bdc3c7; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1200" height="780" fill="#fafbfc"/>
+
+  <!-- 标题 -->
+  <text x="600" y="35" text-anchor="middle" class="title">音乐推荐系统数据库 ER 图（music_recommendation）</text>
+
+  <!-- 图例 -->
+  <g transform="translate(30, 55)">
+    <rect x="0" y="0" width="18" height="14" fill="#fff" stroke="#bdc3c7"/>
+    <text x="24" y="12" class="legend">普通字段</text>
+    <text x="120" y="12" class="pk">id</text>
+    <text x="148" y="12" class="legend">= 主键 PK</text>
+    <text x="230" y="12" class="fk">user_id</text>
+    <text x="290" y="12" class="legend">= 外键 FK</text>
+  </g>
+
+  <!-- ================ users 表 ================ -->
+  <g transform="translate(60, 100)">
+    <rect class="header" x="0" y="0" width="200" height="28"/>
+    <text x="100" y="19" text-anchor="middle" class="tbl-head">users（用户表）</text>
+    <rect class="body" x="0" y="28" width="200" height="154"/>
+    <line x1="0" y1="28" x2="200" y2="28" stroke="#95a5a6" stroke-width="0"/>
+    <text x="10" y="48" class="pk">id</text><text x="140" y="48" class="type">BIGINT PK</text>
+    <text x="10" y="66" class="col">username</text><text x="140" y="66" class="type">VARCHAR(50)</text>
+    <text x="10" y="84" class="col">password</text><text x="140" y="84" class="type">VARCHAR(200)</text>
+    <text x="10" y="102" class="col">email</text><text x="140" y="102" class="type">VARCHAR(100)</text>
+    <text x="10" y="120" class="col">nickname</text><text x="140" y="120" class="type">VARCHAR(50)</text>
+    <text x="10" y="138" class="col">role</text><text x="140" y="138" class="type">VARCHAR(20)</text>
+    <text x="10" y="156" class="col">avatar_url</text><text x="140" y="156" class="type">VARCHAR(500)</text>
+  </g>
+
+  <!-- ================ songs 表 ================ -->
+  <g transform="translate(490, 100)">
+    <rect class="header" x="0" y="0" width="220" height="28"/>
+    <text x="110" y="19" text-anchor="middle" class="tbl-head">songs（歌曲表）</text>
+    <rect class="body" x="0" y="28" width="220" height="190"/>
+    <text x="10" y="48" class="pk">id</text><text x="155" y="48" class="type">BIGINT PK</text>
+    <text x="10" y="66" class="col">title</text><text x="155" y="66" class="type">VARCHAR(200)</text>
+    <text x="10" y="84" class="col">artist</text><text x="155" y="84" class="type">VARCHAR(200)</text>
+    <text x="10" y="102" class="col">album</text><text x="155" y="102" class="type">VARCHAR(200)</text>
+    <text x="10" y="120" class="col">genre</text><text x="155" y="120" class="type">VARCHAR(50)</text>
+    <text x="10" y="138" class="col">duration</text><text x="155" y="138" class="type">VARCHAR(20)</text>
+    <text x="10" y="156" class="col">play_count</text><text x="155" y="156" class="type">BIGINT</text>
+    <text x="10" y="174" class="col">like_count</text><text x="155" y="174" class="type">BIGINT</text>
+    <text x="10" y="192" class="col">cover_url</text><text x="155" y="192" class="type">VARCHAR(500)</text>
+  </g>
+
+  <!-- ================ playlists 表 ================ -->
+  <g transform="translate(870, 100)">
+    <rect class="header" x="0" y="0" width="200" height="28"/>
+    <text x="100" y="19" text-anchor="middle" class="tbl-head">playlists（歌单表）</text>
+    <rect class="body" x="0" y="28" width="200" height="136"/>
+    <text x="10" y="48" class="pk">id</text><text x="140" y="48" class="type">BIGINT PK</text>
+    <text x="10" y="66" class="fk">user_id</text><text x="140" y="66" class="type">BIGINT FK</text>
+    <text x="10" y="84" class="col">name</text><text x="140" y="84" class="type">VARCHAR(200)</text>
+    <text x="10" y="102" class="col">description</text><text x="140" y="102" class="type">TEXT</text>
+    <text x="10" y="120" class="col">is_public</text><text x="140" y="120" class="type">BOOLEAN</text>
+    <text x="10" y="138" class="col">cover_url</text><text x="140" y="138" class="type">VARCHAR(500)</text>
+  </g>
+
+  <!-- ================ playlist_songs 表 ================ -->
+  <g transform="translate(870, 440)">
+    <rect class="header" x="0" y="0" width="200" height="28"/>
+    <text x="100" y="19" text-anchor="middle" class="tbl-head">playlist_songs（歌单-歌曲）</text>
+    <rect class="body" x="0" y="28" width="200" height="100"/>
+    <text x="10" y="48" class="pk">id</text><text x="140" y="48" class="type">BIGINT PK</text>
+    <text x="10" y="66" class="fk">playlist_id</text><text x="140" y="66" class="type">BIGINT FK</text>
+    <text x="10" y="84" class="fk">song_id</text><text x="140" y="84" class="type">BIGINT FK</text>
+    <text x="10" y="102" class="col">sort_order</text><text x="140" y="102" class="type">INT</text>
+  </g>
+
+  <!-- ================ user_song_interactions 表 ================ -->
+  <g transform="translate(60, 440)">
+    <rect class="header" x="0" y="0" width="220" height="28"/>
+    <text x="110" y="19" text-anchor="middle" class="tbl-head">user_song_interactions（交互表）</text>
+    <rect class="body" x="0" y="28" width="220" height="118"/>
+    <text x="10" y="48" class="pk">id</text><text x="155" y="48" class="type">BIGINT PK</text>
+    <text x="10" y="66" class="fk">user_id</text><text x="155" y="66" class="type">BIGINT FK</text>
+    <text x="10" y="84" class="fk">song_id</text><text x="155" y="84" class="type">BIGINT FK</text>
+    <text x="10" y="102" class="col">play_count</text><text x="155" y="102" class="type">INT</text>
+    <text x="10" y="120" class="col">is_liked</text><text x="155" y="120" class="type">BOOLEAN</text>
+  </g>
+
+  <!-- ================ comments 表 ================ -->
+  <g transform="translate(490, 480)">
+    <rect class="header" x="0" y="0" width="200" height="28"/>
+    <text x="100" y="19" text-anchor="middle" class="tbl-head">comments（评论表）</text>
+    <rect class="body" x="0" y="28" width="200" height="118"/>
+    <text x="10" y="48" class="pk">id</text><text x="140" y="48" class="type">BIGINT PK</text>
+    <text x="10" y="66" class="fk">song_id</text><text x="140" y="66" class="type">BIGINT FK</text>
+    <text x="10" y="84" class="fk">user_id</text><text x="140" y="84" class="type">BIGINT FK</text>
+    <text x="10" y="102" class="col">content</text><text x="140" y="102" class="type">VARCHAR(500)</text>
+    <text x="10" y="120" class="col">like_count</text><text x="140" y="120" class="type">BIGINT</text>
+  </g>
+
+  <!-- ================ song_vectors 表 ================ -->
+  <g transform="translate(490, 640)">
+    <rect class="header" x="0" y="0" width="220" height="28"/>
+    <text x="110" y="19" text-anchor="middle" class="tbl-head">song_vectors（向量表）</text>
+    <rect class="body" x="0" y="28" width="220" height="82"/>
+    <text x="10" y="48" class="fk">song_id</text><text x="155" y="48" class="type">BIGINT PK,FK</text>
+    <text x="10" y="66" class="col">vector</text><text x="155" y="66" class="type">TEXT (128d)</text>
+    <text x="10" y="84" class="col">dim</text><text x="155" y="84" class="type">INT</text>
+  </g>
+
+  <!-- ==================== 外键连线 ==================== -->
+  <!-- users.id → playlists.user_id -->
+  <line x1="260" y1="150" x2="870" y2="150" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="565" y="142" text-anchor="middle" class="type">1 : N</text>
+
+  <!-- users.id → user_song_interactions.user_id -->
+  <path d="M 160 254 L 160 440" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+
+  <!-- songs.id → user_song_interactions.song_id -->
+  <path d="M 600 290 L 600 420 L 370 420 L 370 440" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+  <text x="480" y="416" text-anchor="middle" class="type">1 : N</text>
+
+  <!-- songs.id → playlist_songs.song_id -->
+  <path d="M 600 290 L 600 400 L 970 400 L 970 440" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+  <text x="785" y="396" text-anchor="middle" class="type">1 : N</text>
+
+  <!-- playlists.id → playlist_songs.playlist_id -->
+  <path d="M 970 236 L 970 440" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+
+  <!-- songs.id → comments.song_id -->
+  <path d="M 600 290 L 600 480" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+
+  <!-- users.id → comments.user_id -->
+  <path d="M 160 254 L 160 400 L 590 400 L 590 480" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+
+  <!-- songs.id → song_vectors.song_id -->
+  <path d="M 600 290 L 600 640" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+  <text x="610" y="470" class="type">1 : 1</text>
+
+  <!-- 关系类型标注 -->
+  <g font-family="Consolas" font-size="11" fill="#2980b9">
+    <text x="268" y="145">1</text><text x="860" y="145">N</text>
+    <text x="268" y="350">1</text><text x="150" y="350" text-anchor="end">N</text>
+    <text x="490" y="490">N</text><text x="610" y="490">1</text>
+  </g>
+</svg>

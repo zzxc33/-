@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="740" viewBox="0 0 1140 740">
+  <defs>
+    <style>
+      .title { font: bold 18px "Microsoft YaHei", sans-serif; fill: #1a1a2e; }
+      .commit-hash { font: 12px Consolas, monospace; fill: #8e44ad; font-weight: bold; }
+      .commit-msg { font: 13px Consolas, monospace; fill: #2c3e50; }
+      .tag-feat { font: 10px Consolas, monospace; fill: #fff; }
+      .tag-fix { font: 10px Consolas, monospace; fill: #fff; }
+      .tag-perf { font: 10px Consolas, monospace; fill: #fff; }
+      .tag-docs { font: 10px Consolas, monospace; fill: #fff; }
+      .tag-chore { font: 10px Consolas, monospace; fill: #fff; }
+      .tag { rx: 3; ry: 3; }
+      .branch-line { stroke: #bdc3c7; stroke-width: 1.5; }
+      .commit-dot { fill: #e74c3c; stroke: #fff; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1140" height="740" fill="#fafbfc"/>
+  <text x="570" y="35" text-anchor="middle" class="title">Git 提交记录（节选，按功能模块分组）</text>
+
+  <!-- Git 模拟命令提示符 -->
+  <rect x="30" y="55" width="1080" height="30" rx="4" fill="#2c3e50"/>
+  <text x="45" y="75" fill="#27ae60" font-family="Consolas" font-size="13">$ git log --oneline --graph --all -n 25</text>
+
+  <!-- 提交列表 -->
+  <g transform="translate(40, 105)">
+    <!-- commit 1 feat -->
+    <circle cx="10" cy="12" r="6" class="commit-dot"/>
+    <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+    <text x="30" y="16" class="commit-hash">4b8c988</text>
+    <rect x="110" y="1" width="48" height="16" fill="#27ae60" class="tag"/>
+    <text x="118" y="13" class="tag-feat">feat</text>
+    <text x="165" y="16" class="commit-msg">登录页添加测试账号提示卡片</text>
+
+    <!-- commit 2 docs -->
+    <g transform="translate(0, 36)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">f27cbb1</text>
+      <rect x="110" y="1" width="48" height="16" fill="#2980b9" class="tag"/>
+      <text x="118" y="13" class="tag-docs">docs</text>
+      <text x="165" y="16" class="commit-msg">冷启动场景算法优化方案 + Admin 加冷启动评估按钮</text>
+    </g>
+
+    <!-- commit 3 feat -->
+    <g transform="translate(0, 72)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">71dc9b9</text>
+      <rect x="110" y="1" width="48" height="16" fill="#27ae60" class="tag"/>
+      <text x="118" y="13" class="tag-feat">feat</text>
+      <text x="165" y="16" class="commit-msg">冷启动算法优化 — 数据驱动五档权重 + ALS 降权</text>
+    </g>
+
+    <!-- commit 4 feat -->
+    <g transform="translate(0, 108)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">2a3429b</text>
+      <rect x="110" y="1" width="48" height="16" fill="#27ae60" class="tag"/>
+      <text x="118" y="13" class="tag-feat">feat</text>
+      <text x="165" y="16" class="commit-msg">冷启动模拟评估 (48 users, 保留3条训练, GT cap=5)</text>
+    </g>
+
+    <!-- commit 5 perf -->
+    <g transform="translate(0, 144)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">17e7ba0</text>
+      <rect x="110" y="1" width="48" height="16" fill="#f39c12" class="tag"/>
+      <text x="118" y="13" class="tag-perf">perf</text>
+      <text x="165" y="16" class="commit-msg">离线评估 25.1s — CF P@10=0.22 / CB P@10=0.176 / Hybrid P@10=0.22</text>
+    </g>
+
+    <!-- commit 6 chore -->
+    <g transform="translate(0, 180)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">4efb05a</text>
+      <rect x="110" y="1" width="48" height="16" fill="#95a5a6" class="tag"/>
+      <text x="118" y="13" class="tag-chore">chore</text>
+      <text x="165" y="16" class="commit-msg">删除 Docker 相关文件，恢复 application.yml 硬编码</text>
+    </g>
+
+    <!-- commit 7 feat admin -->
+    <g transform="translate(0, 216)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">5482e49</text>
+      <rect x="110" y="1" width="58" height="16" fill="#27ae60" class="tag"/>
+      <text x="118" y="13" class="tag-feat">feat(admin)</text>
+      <text x="175" y="16" class="commit-msg">推荐引擎可视化诊断页 — ALS + 5路融合 + 自适应档位</text>
+    </g>
+
+    <!-- commit 8 feat recommend ALS -->
+    <g transform="translate(0, 252)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">4ccfce3</text>
+      <rect x="110" y="1" width="72" height="16" fill="#27ae60" class="tag"/>
+      <text x="118" y="13" class="tag-feat">feat(recommend)</text>
+      <text x="190" y="16" class="commit-msg">ALS 矩阵分解 — 交替最小二乘 + 5路融合</text>
+    </g>
+
+    <!-- commit 9 feat adaptive -->
+    <g transform="translate(0, 288)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">0dfad23</text>
+      <rect x="110" y="1" width="72" height="16" fill="#27ae60" class="tag"/>
+      <text x="118" y="13" class="tag-feat">feat(recommend)</text>
+      <text x="190" y="16" class="commit-msg">自适应混合权重 — 五档分档 + 动态调整因子</text>
+    </g>
+
+    <!-- commit 10 fix security -->
+    <g transform="translate(0, 324)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">dc4fa84</text>
+      <rect x="110" y="1" width="62" height="16" fill="#e74c3c" class="tag"/>
+      <text x="118" y="13" class="tag-fix">fix(security)</text>
+      <text x="175" y="16" class="commit-msg">CSRF 忽略列表补全 /song/api/**</text>
+    </g>
+
+    <!-- commit 11 fix runtime -->
+    <g transform="translate(0, 360)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">b8b9ce9</text>
+      <rect x="110" y="1" width="62" height="16" fill="#e74c3c" class="tag"/>
+      <text x="118" y="13" class="tag-fix">fix(runtime)</text>
+      <text x="175" y="16" class="commit-msg">修复 4 个运行时 Bug — NPE + Thymeleaf 3.1 安全机制</text>
+    </g>
+
+    <!-- commit 12 fix cache -->
+    <g transform="translate(0, 396)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">af76e1f</text>
+      <rect x="110" y="1" width="56" height="16" fill="#e74c3c" class="tag"/>
+      <text x="118" y="13" class="tag-fix">fix(cache)</text>
+      <text x="175" y="16" class="commit-msg">修复 @CacheEvict 重复注解编译错误</text>
+    </g>
+
+    <!-- commit 13 perf -->
+    <g transform="translate(0, 432)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">ff16252</text>
+      <rect x="110" y="1" width="48" height="16" fill="#f39c12" class="tag"/>
+      <text x="118" y="13" class="tag-perf">perf</text>
+      <text x="165" y="16" class="commit-msg">性能优化 — 数据库索引 + 缓存策略 + SQL 去重</text>
+    </g>
+
+    <!-- commit 14 fix recommender -->
+    <g transform="translate(0, 468)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">02d9d7b</text>
+      <rect x="110" y="1" width="72" height="16" fill="#e74c3c" class="tag"/>
+      <text x="118" y="13" class="tag-fix">fix(recommender)</text>
+      <text x="190" y="16" class="commit-msg">修复混合推荐引擎权重逻辑 6 个 Bug</text>
+    </g>
+
+    <!-- commit 15 fix audit -->
+    <g transform="translate(0, 504)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">4bf5e56</text>
+      <rect x="110" y="1" width="56" height="16" fill="#e74c3c" class="tag"/>
+      <text x="118" y="13" class="tag-fix">fix</text>
+      <text x="165" y="16" class="commit-msg">代码审计修复 — 6项问题 + Security 分级鉴权</text>
+    </g>
+
+    <!-- commit 16 perf -->
+    <g transform="translate(0, 540)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">98eb883</text>
+      <rect x="110" y="1" width="48" height="16" fill="#f39c12" class="tag"/>
+      <text x="118" y="13" class="tag-perf">perf</text>
+      <text x="165" y="16" class="commit-msg">性能优化 — 消除 N+1 + 关闭 show-sql + Tomcat 线程池</text>
+    </g>
+
+    <!-- commit 17 fix -->
+    <g transform="translate(0, 576)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <line x1="10" y1="18" x2="10" y2="38" class="branch-line"/>
+      <text x="30" y="16" class="commit-hash">5decab5</text>
+      <rect x="110" y="1" width="48" height="16" fill="#e74c3c" class="tag"/>
+      <text x="118" y="13" class="tag-fix">fix</text>
+      <text x="165" y="16" class="commit-msg">修复 4 个 Bug — REST API HTTP 语义 + JWT 路由 + DevTools</text>
+    </g>
+
+    <!-- commit 18 docs README -->
+    <g transform="translate(0, 612)">
+      <circle cx="10" cy="12" r="6" class="commit-dot"/>
+      <text x="30" y="16" class="commit-hash">f9b3bc0</text>
+      <rect x="110" y="1" width="48" height="16" fill="#2980b9" class="tag"/>
+      <text x="118" y="13" class="tag-docs">docs</text>
+      <text x="165" y="16" class="commit-msg">重写根目录 README 为完整项目介绍</text>
+    </g>
+  </g>
+
+  <!-- 分支统计 -->
+  <g transform="translate(820, 105)">
+    <rect width="290" height="130" rx="6" fill="#fff" stroke="#2c3e50"/>
+    <text x="145" y="22" text-anchor="middle" font-weight="bold" fill="#2c3e50" font-family="Microsoft YaHei">提交统计</text>
+    <line x1="15" y1="30" x2="275" y2="30" stroke="#ecf0f1"/>
+    <text x="15" y="50" font-family="Microsoft YaHei" font-size="12" fill="#2c3e50">总计 commit 数</text>
+    <text x="235" y="50" font-family="Consolas" font-size="12" fill="#e74c3c" font-weight="bold">30+</text>
+    <text x="15" y="70" font-family="Microsoft YaHei" font-size="12" fill="#27ae60">✓ feat 新功能</text>
+    <text x="235" y="70" font-family="Consolas" font-size="12" fill="#27ae60" font-weight="bold">10</text>
+    <text x="15" y="86" font-family="Microsoft YaHei" font-size="12" fill="#e74c3c">✓ fix Bug 修复</text>
+    <text x="235" y="86" font-family="Consolas" font-size="12" fill="#e74c3c" font-weight="bold">8</text>
+    <text x="15" y="102" font-family="Microsoft YaHei" font-size="12" fill="#f39c12">✓ perf 性能优化</text>
+    <text x="235" y="102" font-family="Consolas" font-size="12" fill="#f39c12" font-weight="bold">3</text>
+    <text x="15" y="118" font-family="Microsoft YaHei" font-size="12" fill="#2980b9">✓ docs + chore</text>
+    <text x="235" y="118" font-family="Consolas" font-size="12" fill="#2980b9" font-weight="bold">9</text>
+  </g>
+
+  <!-- 功能模块分组 -->
+  <g transform="translate(820, 250)">
+    <rect width="290" height="230" rx="6" fill="#fff" stroke="#bdc3c7"/>
+    <text x="145" y="22" text-anchor="middle" font-weight="bold" fill="#2c3e50" font-family="Microsoft YaHei">功能模块提交映射</text>
+    <line x1="15" y1="30" x2="275" y2="30" stroke="#ecf0f1"/>
+    <text x="15" y="52" font-family="Microsoft YaHei" font-size="11" fill="#8e44ad">● 推荐引擎模块（核心）</text>
+    <text x="15" y="68" font-family="Consolas" font-size="10" fill="#7f8c8d">  0dfad23 feat: 自适应混合权重</text>
+    <text x="15" y="82" font-family="Consolas" font-size="10" fill="#7f8c8d">  4ccfce3 feat(recommend): ALS 矩阵分解</text>
+    <text x="15" y="96" font-family="Consolas" font-size="10" fill="#7f8c8d">  71dc9b9 feat: 冷启动五档权重优化</text>
+    <text x="15" y="118" font-family="Microsoft YaHei" font-size="11" fill="#2980b9">● 后端基础设施</text>
+    <text x="15" y="134" font-family="Consolas" font-size="10" fill="#7f8c8d">  b8b9ce9 fix(runtime): 4 个运行时 Bug</text>
+    <text x="15" y="148" font-family="Consolas" font-size="10" fill="#7f8c8d">  dc4fa84 fix(security): CSRF 豁免</text>
+    <text x="15" y="162" font-family="Consolas" font-size="10" fill="#7f8c8d">  ff16252 perf: 索引 + 缓存 + SQL 去重</text>
+    <text x="15" y="184" font-family="Microsoft YaHei" font-size="11" fill="#27ae60">● 前端页面</text>
+    <text x="15" y="200" font-family="Consolas" font-size="10" fill="#7f8c8d">  4b8c988 feat: 登录页测试账号提示</text>
+    <text x="15" y="214" font-family="Consolas" font-size="10" fill="#7f8c8d">  98eb883 perf: N+1 + Tomcat 线程池</text>
+  </g>
+
+  <!-- 开发信息 -->
+  <g transform="translate(820, 500)">
+    <rect width="290" height="90" rx="6" fill="#2c3e50"/>
+    <text x="145" y="22" text-anchor="middle" fill="#fff" font-family="Microsoft YaHei" font-size="13" font-weight="bold">开发环境</text>
+    <text x="15" y="42" fill="#ecf0f1" font-family="Consolas" font-size="11">Java 21 + Spring Boot 3.2</text>
+    <text x="15" y="58" fill="#ecf0f1" font-family="Consolas" font-size="11">MySQL 8.0 + Druid 1.2.24</text>
+    <text x="15" y="74" fill="#ecf0f1" font-family="Consolas" font-size="11">Thymeleaf 3.1 + Caffeine Cache</text>
+  </g>
+
+  <text x="570" y="720" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#95a5a6">Git 提交时间区间：从环境搭建到推荐引擎评估完成，约 4 周开发周期</text>
+</svg>

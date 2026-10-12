@@ -1,0 +1,56 @@
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "timestamp": "Fri Oct 09 22:08:57 CST 2026",
+    "method": "Hold-Out (20% 留作测试集)",
+    "algorithms": [
+      {
+        "algorithm": "协同过滤",
+        "testUsers": 50,
+        "precision@5": 0.404,
+        "precision@10": 0.23,
+        "recall@5": 0.504,
+        "recall@10": 0.565,
+        "ndcg@5": 0.532,
+        "ndcg@10": 0.559,
+        "durationMs": 10374
+      },
+      {
+        "algorithm": "ALS 矩阵分解",
+        "testUsers": 50,
+        "precision@5": 0.084,
+        "precision@10": 0.072,
+        "recall@5": 0.093,
+        "recall@10": 0.162,
+        "ndcg@5": 0.09,
+        "ndcg@10": 0.122,
+        "durationMs": 1874
+      },
+      {
+        "algorithm": "内容推荐",
+        "testUsers": 50,
+        "precision@5": 0.26,
+        "precision@10": 0.186,
+        "recall@5": 0.342,
+        "recall@10": 0.476,
+        "ndcg@5": 0.365,
+        "ndcg@10": 0.429,
+        "durationMs": 1572
+      },
+      {
+        "algorithm": "混合推荐",
+        "testUsers": 50,
+        "precision@5": 0.42,
+        "precision@10": 0.25,
+        "recall@5": 0.535,
+        "recall@10": 0.622,
+        "ndcg@5": 0.566,
+        "ndcg@10": 0.605,
+        "durationMs": 12328
+      }
+    ],
+    "totalMs": 26165
+  },
+  "timestamp": 1791554937035
+}
