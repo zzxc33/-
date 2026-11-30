@@ -163,6 +163,82 @@ INSERT IGNORE INTO songs (title, artist, album, genre, duration, play_count, lik
 ('紫色激情', '李贞贤', '激怒', '电子', '03:28', 8500, 4900, 'https://picsum.photos/seed/song69/300/300', '/audio/sample7.mp3', '经典电子舞曲', NOW()),
 ('Change', 'Hyun A', 'Melting', '流行', '03:30', 7800, 4500, 'https://picsum.photos/seed/song70/300/300', '/audio/sample8.mp3', '泫雅人气单曲', NOW());
 
+-- 第二批歌曲（73 首，2026-10 从各大音乐平台热榜/经典榜单搜集，丰富曲库）
+INSERT IGNORE INTO songs (title, artist, album, genre, duration, play_count, like_count, cover_url, audio_url, description, created_at) VALUES
+('明明就', '周杰伦', '十二新作', '流行', '04:18', 12600, 7300, 'https://picsum.photos/seed/song71/300/300', '/audio/sample1.mp3', '周杰伦情歌，Apple 2024 年度热歌', NOW()),
+('一路向北', '周杰伦', '十一月的萧邦', '流行', '04:55', 13900, 8100, 'https://picsum.photos/seed/song72/300/300', '/audio/sample2.mp3', '电影《头文字D》插曲', NOW()),
+('花海', '周杰伦', '魔杰座', '流行', '04:24', 12200, 7000, 'https://picsum.photos/seed/song73/300/300', '/audio/sample3.mp3', '周杰伦唯美情歌', NOW()),
+('淘汰', '陈奕迅', '认了吧', '流行', '04:12', 13500, 7900, 'https://picsum.photos/seed/song74/300/300', '/audio/sample4.mp3', '周杰伦作词作曲的经典合唱曲', NOW()),
+('恋人', '李荣浩', '恋人', '流行', '04:35', 8800, 5200, 'https://picsum.photos/seed/song75/300/300', '/audio/sample5.mp3', '李荣浩深情单曲', NOW()),
+('Always Online', '林俊杰', 'JJ陆', '流行', '03:41', 11500, 6600, 'https://picsum.photos/seed/song76/300/300', '/audio/sample6.mp3', '林俊杰电子情歌', NOW()),
+('年少有为', '李荣浩', '耳朵', '流行', '04:17', 12800, 7500, 'https://picsum.photos/seed/song77/300/300', '/audio/sample7.mp3', '李荣浩金曲，写给"年少无为"的遗憾', NOW()),
+('大眠', '王心凌', '爱·心凌', '流行', '04:00', 9600, 5600, 'https://picsum.photos/seed/song78/300/300', '/audio/sample8.mp3', '王心凌回归之作', NOW()),
+('敬时光', '周深', '敬时光', '流行', '04:30', 9200, 5500, 'https://picsum.photos/seed/song79/300/300', '/audio/sample9.mp3', '华语音乐排行榜内地榜冠军单曲', NOW()),
+('在故事的最终', '张碧晨', '在故事的最终', '流行', '04:10', 8600, 4900, 'https://picsum.photos/seed/song80/300/300', '/audio/sample10.mp3', '张碧晨影视剧金曲', NOW()),
+('开天', '张艺兴', '开天', '流行', '03:30', 7800, 4500, 'https://picsum.photos/seed/song81/300/300', '/audio/sample11.mp3', '张艺兴国风流行单曲', NOW()),
+('去未来一趟', '张杰', '去未来一趟', '流行', '04:00', 8900, 5100, 'https://picsum.photos/seed/song82/300/300', '/audio/sample12.mp3', '张杰励志单曲', NOW()),
+('如意', '郁可唯', '如意', '流行', '04:00', 7200, 4200, 'https://picsum.photos/seed/song83/300/300', '/audio/sample1.mp3', '郁可唯唯美情歌', NOW()),
+('离别开出花', '就是南方凯', '离别开出花', '流行', '03:58', 9800, 5800, 'https://picsum.photos/seed/song84/300/300', '/audio/sample2.mp3', '网易云 2024 年度热门单曲', NOW()),
+('如果爱忘了', '汪苏泷', '声生不息·家年华', '流行', '04:30', 9100, 5300, 'https://picsum.photos/seed/song85/300/300', '/audio/sample3.mp3', '汪苏泷与单依纯合唱版本', NOW()),
+('I\'m Alive', '王力宏', 'I\'m Alive', '流行', '03:45', 8300, 4800, 'https://picsum.photos/seed/song86/300/300', '/audio/sample4.mp3', '王力宏回归单曲', NOW()),
+('我记得', '赵雷', '署前街少年', '民谣', '04:00', 11800, 6900, 'https://picsum.photos/seed/song87/300/300', '/audio/sample5.mp3', '赵雷催泪民谣，写给母亲的歌', NOW()),
+('南方姑娘', '赵雷', '赵小雷', '民谣', '05:20', 10500, 6200, 'https://picsum.photos/seed/song88/300/300', '/audio/sample6.mp3', '赵雷经典民谣代表作', NOW()),
+('程艾影', '赵雷', '署前街少年', '民谣', '04:00', 8300, 4800, 'https://picsum.photos/seed/song89/300/300', '/audio/sample7.mp3', '赵雷叙事民谣', NOW()),
+('画', '赵雷', '赵小雷', '民谣', '04:28', 9700, 5700, 'https://picsum.photos/seed/song90/300/300', '/audio/sample8.mp3', '民谣圈广为传唱的经典', NOW()),
+('那些花儿', '朴树', '我去2000年', '民谣', '04:15', 11200, 6500, 'https://picsum.photos/seed/song91/300/300', '/audio/sample9.mp3', '朴树青春记忆名曲', NOW()),
+('生如夏花', '朴树', '生如夏花', '民谣', '04:30', 10800, 6300, 'https://picsum.photos/seed/song92/300/300', '/audio/sample10.mp3', '朴树代表作之一', NOW()),
+('斑马，斑马', '宋冬野', '安和桥北', '民谣', '04:30', 10000, 5900, 'https://picsum.photos/seed/song93/300/300', '/audio/sample11.mp3', '宋冬野经典民谣', NOW()),
+('莉莉安', '宋冬野', '安和桥北', '民谣', '04:10', 8600, 5000, 'https://picsum.photos/seed/song94/300/300', '/audio/sample12.mp3', '宋冬野诗意民谣', NOW()),
+('安和桥', '宋冬野', '安和桥北', '民谣', '04:20', 8200, 4800, 'https://picsum.photos/seed/song95/300/300', '/audio/sample1.mp3', '宋冬野写给故乡的歌', NOW()),
+('七月上', 'Jam', '七月上', '民谣', '04:00', 9500, 5500, 'https://picsum.photos/seed/song96/300/300', '/audio/sample2.mp3', 'Jam 民谣代表作', NOW()),
+('云烟成雨', '房东的猫', '云烟成雨', '民谣', '03:50', 10200, 6000, 'https://picsum.photos/seed/song97/300/300', '/audio/sample3.mp3', '动画《我是江小白》片尾曲', NOW()),
+('一无所有', '崔健', '新长征路上的摇滚', '摇滚', '04:30', 9200, 5400, 'https://picsum.photos/seed/song98/300/300', '/audio/sample4.mp3', '中国摇滚开山之作', NOW()),
+('花房姑娘', '崔健', '新长征路上的摇滚', '摇滚', '05:20', 8400, 4900, 'https://picsum.photos/seed/song99/300/300', '/audio/sample5.mp3', '崔健经典摇滚情歌', NOW()),
+('新长征路上的摇滚', '崔健', '新长征路上的摇滚', '摇滚', '04:40', 8000, 4600, 'https://picsum.photos/seed/song100/300/300', '/audio/sample6.mp3', '崔健标志性作品', NOW()),
+('飞得更高', '汪峰', '笑着哭', '摇滚', '04:30', 11000, 6400, 'https://picsum.photos/seed/song101/300/300', '/audio/sample7.mp3', '汪峰励志名曲', NOW()),
+('曾经的你', '许巍', '每一刻都是崭新的', '摇滚', '04:20', 10900, 6300, 'https://picsum.photos/seed/song102/300/300', '/audio/sample8.mp3', '许巍传唱度最高的作品之一', NOW()),
+('执着', '许巍', '在路上……', '摇滚', '04:30', 7800, 4500, 'https://picsum.photos/seed/song103/300/300', '/audio/sample9.mp3', '许巍早期摇滚代表作', NOW()),
+('私奔', '郑钧', '长安长安', '摇滚', '04:10', 7600, 4400, 'https://picsum.photos/seed/song104/300/300', '/audio/sample10.mp3', '郑钧摇滚情歌', NOW()),
+('Don\'t Break My Heart', '黑豹乐队', '黑豹', '摇滚', '04:20', 9400, 5600, 'https://picsum.photos/seed/song105/300/300', '/audio/sample11.mp3', '黑豹乐队经典摇滚', NOW()),
+('脸谱', '黑豹乐队', '黑豹', '摇滚', '04:30', 8100, 4700, 'https://picsum.photos/seed/song106/300/300', '/audio/sample12.mp3', '黑豹乐队代表作', NOW()),
+('倾尽天下', '河图', '倾尽天下', '古风', '04:30', 12000, 7000, 'https://picsum.photos/seed/song107/300/300', '/audio/sample1.mp3', '古风圈开山神作', NOW()),
+('风起天阑', '河图', '风起天阑', '古风', '04:40', 9200, 5400, 'https://picsum.photos/seed/song108/300/300', '/audio/sample2.mp3', '河图古风经典', NOW()),
+('不良人', '河图', '不良人', '古风', '04:20', 8800, 5100, 'https://picsum.photos/seed/song109/300/300', '/audio/sample3.mp3', '动画《不良人》主题曲', NOW()),
+('琴师', '音频怪物', '老妖的奇异之旅', '古风', '05:00', 10500, 6100, 'https://picsum.photos/seed/song110/300/300', '/audio/sample4.mp3', '音频怪物经典古风', NOW()),
+('腐草为萤', '银临', '腐草为萤', '古风', '04:00', 8900, 5200, 'https://picsum.photos/seed/song111/300/300', '/audio/sample5.mp3', '银临唯美古风', NOW()),
+('牵丝戏', '银临', '牵丝戏', '古风', '04:00', 10300, 6000, 'https://picsum.photos/seed/song112/300/300', '/audio/sample6.mp3', '银临与Aki阿杰合唱名曲', NOW()),
+('不老梦', '银临', '不老梦', '古风', '04:30', 8100, 4700, 'https://picsum.photos/seed/song113/300/300', '/audio/sample7.mp3', '银临深情古风', NOW()),
+('霜雪千年', '双笙', '霜雪千年', '古风', '03:50', 9400, 5500, 'https://picsum.photos/seed/song114/300/300', '/audio/sample8.mp3', '双笙人气古风曲', NOW()),
+('红昭愿', '音阙诗听', '红昭愿', '古风', '03:40', 10800, 6300, 'https://picsum.photos/seed/song115/300/300', '/audio/sample9.mp3', '古风热单，抖音刷屏', NOW()),
+('芒种', '音阙诗听', '二十四节气', '古风', '03:35', 10600, 6200, 'https://picsum.photos/seed/song116/300/300', '/audio/sample10.mp3', '音阙诗听二十四节气系列', NOW()),
+('Faded', 'Alan Walker', 'Faded', '电子', '03:32', 19000, 11500, 'https://picsum.photos/seed/song117/300/300', '/audio/sample11.mp3', '全球电音神曲', NOW()),
+('Alone', 'Alan Walker', 'Alone', '电子', '02:40', 16000, 9500, 'https://picsum.photos/seed/song118/300/300', '/audio/sample12.mp3', 'Alan Walker 代表作', NOW()),
+('Alone, Pt. II', 'Alan Walker', 'Alone, Pt. II', '电子', '02:59', 12500, 7200, 'https://picsum.photos/seed/song119/300/300', '/audio/sample1.mp3', 'Alan Walker 与 Ava Max 合作', NOW()),
+('The Spectre', 'Alan Walker', 'The Spectre', '电子', '03:26', 13800, 8000, 'https://picsum.photos/seed/song120/300/300', '/audio/sample2.mp3', 'Alan Walker 热门电音', NOW()),
+('On My Way', 'Alan Walker', 'On My Way', '电子', '03:13', 14200, 8200, 'https://picsum.photos/seed/song121/300/300', '/audio/sample3.mp3', 'Alan Walker 与 Sabrina Carpenter 合作', NOW()),
+('Darkside', 'Alan Walker', 'Darkside', '电子', '03:31', 11800, 6800, 'https://picsum.photos/seed/song122/300/300', '/audio/sample4.mp3', 'Alan Walker 暗黑电音', NOW()),
+('Unity', 'Alan Walker', 'Unity', '电子', '03:07', 9800, 5700, 'https://picsum.photos/seed/song123/300/300', '/audio/sample5.mp3', 'Alan Walker 正能量电音', NOW()),
+('All Falls Down', 'Alan Walker', 'All Falls Down', '电子', '03:23', 13200, 7600, 'https://picsum.photos/seed/song124/300/300', '/audio/sample6.mp3', 'Alan Walker 与 Noah Cyrus 合作', NOW()),
+('Summer', '久石让', '菊次郎的夏天', '轻音乐', '03:40', 10500, 6100, 'https://picsum.photos/seed/song125/300/300', '/audio/sample7.mp3', '电影《菊次郎的夏天》主题曲', NOW()),
+('秋的思念', '赵海洋', '秋的思念', '轻音乐', '03:30', 6800, 3900, 'https://picsum.photos/seed/song126/300/300', '/audio/sample8.mp3', '治愈系钢琴曲', NOW()),
+('秋日私语', 'Richard Clayderman', '秋日私语', '轻音乐', '03:10', 9200, 5300, 'https://picsum.photos/seed/song127/300/300', '/audio/sample9.mp3', '克莱德曼经典钢琴曲', NOW()),
+('梦中的婚礼', 'Richard Clayderman', '梦中的婚礼', '轻音乐', '03:10', 11300, 6600, 'https://picsum.photos/seed/song128/300/300', '/audio/sample10.mp3', '最广为流传的钢琴曲之一', NOW()),
+('爱的协奏曲', 'Richard Clayderman', '理查德·克莱德曼钢琴曲精选', '轻音乐', '03:20', 7800, 4500, 'https://picsum.photos/seed/song129/300/300', '/audio/sample11.mp3', '克莱德曼浪漫钢琴曲', NOW()),
+('月光边境', '林海', '月光边境', '轻音乐', '05:00', 7400, 4300, 'https://picsum.photos/seed/song130/300/300', '/audio/sample12.mp3', '林海治愈系纯音乐', NOW()),
+('安妮的仙境', 'Bandari', '仙境', '轻音乐', '03:40', 8900, 5100, 'https://picsum.photos/seed/song131/300/300', '/audio/sample1.mp3', '班得瑞乐团经典', NOW()),
+('雨的印记', 'Yiruma', '雨的印记', '轻音乐', '04:20', 10100, 5900, 'https://picsum.photos/seed/song132/300/300', '/audio/sample2.mp3', '李闰珉钢琴名曲', NOW()),
+('致爱丽丝', '贝多芬', '贝多芬钢琴曲', '古典', '03:10', 8700, 5000, 'https://picsum.photos/seed/song133/300/300', '/audio/sample3.mp3', '贝多芬最著名的钢琴小品', NOW()),
+('月光奏鸣曲', '贝多芬', '贝多芬钢琴曲', '古典', '05:40', 7900, 4600, 'https://picsum.photos/seed/song134/300/300', '/audio/sample4.mp3', '贝多芬经典奏鸣曲', NOW()),
+('蓝色多瑙河', '小约翰·施特劳斯', '蓝色多瑙河', '古典', '04:00', 8600, 5000, 'https://picsum.photos/seed/song135/300/300', '/audio/sample5.mp3', '维也纳新年音乐会必演曲目', NOW()),
+('爱很简单', '陶喆', '陶喆', 'R&B', '04:20', 11400, 6600, 'https://picsum.photos/seed/song136/300/300', '/audio/sample6.mp3', '华语 R&B 里程碑作品', NOW()),
+('普通朋友', '陶喆', 'I\'m OK', 'R&B', '04:30', 9600, 5600, 'https://picsum.photos/seed/song137/300/300', '/audio/sample7.mp3', '陶喆 R&B 情歌', NOW()),
+('Fly Me to the Moon', 'Frank Sinatra', 'It Might as Well Be Swing', '爵士', '02:27', 8800, 5100, 'https://picsum.photos/seed/song138/300/300', '/audio/sample8.mp3', '爵士乐标准曲目', NOW()),
+('Take Me Home, Country Roads', 'John Denver', 'Poems, Prayers & Promises', '乡村', '03:10', 11500, 6700, 'https://picsum.photos/seed/song139/300/300', '/audio/sample9.mp3', '乡村音乐不朽经典', NOW()),
+('给我一个理由忘记', 'A-Lin', '寂寞不痛', 'R&B', '04:10', 10700, 6200, 'https://picsum.photos/seed/song140/300/300', '/audio/sample10.mp3', 'A-Lin 催泪情歌', NOW()),
+('My Heart Will Go On', 'Celine Dion', 'Let\'s Talk About Love', '影视原声', '05:10', 17500, 10500, 'https://picsum.photos/seed/song141/300/300', '/audio/sample11.mp3', '电影《泰坦尼克号》主题曲', NOW()),
+('大鱼', '周深', '大鱼', '影视原声', '05:10', 14800, 8600, 'https://picsum.photos/seed/song142/300/300', '/audio/sample12.mp3', '动画电影《大鱼海棠》印象曲', NOW()),
+('Let It Go', 'Idina Menzel', 'Frozen', '影视原声', '03:44', 16200, 9400, 'https://picsum.photos/seed/song143/300/300', '/audio/sample1.mp3', '迪士尼《冰雪奇缘》主题曲', NOW());
+
 -- 評論示例
 INSERT IGNORE INTO comments (song_id, user_id, content, like_count, created_at) VALUES
 (1, 1, '这首歌的旋律真的太治愈了！每次听到都会想起大学的时光 ❤️', 128, NOW() - INTERVAL 2 DAY),
@@ -180,4 +256,17 @@ CREATE TABLE IF NOT EXISTS song_vectors (
     dim        INT NOT NULL,            -- 维度（方便 Java 侧校验）
     trained_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_sv_song FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------------
+-- 评论点赞表（防止重复点赞，用户对同一评论只能点赞一次，可取消）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS comment_likes (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    comment_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at DATETIME,
+    UNIQUE KEY uk_comment_user (comment_id, user_id),
+    FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

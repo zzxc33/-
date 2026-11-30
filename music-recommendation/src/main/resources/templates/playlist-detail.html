@@ -11,8 +11,12 @@
 
             <!-- 歌单头部 -->
             <div style="display: flex; gap: 32px; align-items: flex-end; margin-bottom: 32px; padding: 32px; background: rgba(255,255,255,0.03); border-radius: 20px;">
-                <div style="width: 180px; height: 180px; border-radius: 16px; background: linear-gradient(135deg, #F59E0B, #F97316, #A78BFA); display: flex; align-items: center; justify-content: center; font-size: 64px; flex-shrink: 0;">
-                    📋
+                <div style="width: 180px; height: 180px; border-radius: 16px; background: linear-gradient(135deg, #F59E0B, #F97316, #A78BFA); display: flex; align-items: center; justify-content: center; font-size: 64px; flex-shrink: 0; overflow: hidden;">
+                    <img th:if="${playlist.coverUrl != null and !playlist.coverUrl.isEmpty()}"
+                         th:src="${playlist.coverUrl}" alt=""
+                         style="width: 100%; height: 100%; object-fit: cover; border-radius: 16px;"
+                         onerror="this.style.display='none'; this.parentElement.innerHTML='📋'; this.parentElement.style.fontSize='64px';">
+                    <span th:if="${playlist.coverUrl == null or playlist.coverUrl.isEmpty()}">📋</span>
                 </div>
                 <div>
                     <p style="font-size: 12px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">歌单</p>
@@ -52,7 +56,7 @@
                 </thead>
                 <tbody>
                     <tr th:each="song, iter : ${songs}"
-                        th:data-song="${song.toJson()}" th:data-song-id="${song.id}">
+                        th:data-song="${@songJsonSerializer.toJson(song)}" th:data-song-id="${song.id}">
                         <td class="text-muted" th:text="${iter.count}">1</td>
                         <td>
                             <div class="song-info">
@@ -60,7 +64,7 @@
                                     <img loading="lazy" th:src="${song.coverUrl}" alt="" onerror="this.src='/images/default-cover.svg'">
                                 </div>
                                 <div class="info">
-                                    <div class="title" th:text="${song.title}">歌名</div>
+                                    <a class="title" th:href="@{'/song/' + ${song.id}}" onclick="event.stopPropagation()" style="text-decoration:none; display:block;" th:text="${song.title}">歌名</a>
                                     <div class="artist" th:text="${song.artist}">歌手</div>
                                 </div>
                             </div>

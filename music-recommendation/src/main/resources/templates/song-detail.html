@@ -256,7 +256,13 @@
         background: rgba(245, 158, 11, 0.2);
         display: flex; align-items: center; justify-content: center;
         font-size: 18px; flex-shrink: 0;
+        color: #fff;
+        text-decoration: none;
+        overflow: hidden;
+        transition: background 0.2s;
     }
+    .comment-item .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .comment-item .avatar:hover { background: rgba(245, 158, 11, 0.35); }
     .comment-item .comment-content { flex: 1; min-width: 0; }
     .comment-item .comment-meta {
         display: flex; justify-content: space-between; align-items: center;
@@ -264,7 +270,10 @@
     }
     .comment-item .comment-user {
         font-size: 13px; font-weight: 600; color: #fff;
+        cursor: pointer;
+        transition: color 0.2s;
     }
+    .comment-item .comment-user:hover { color: #F59E0B; }
     .comment-item .comment-time {
         font-size: 11px; color: rgba(255,255,255,0.3);
     }
@@ -280,6 +289,12 @@
         display: inline-flex; align-items: center; gap: 4px;
     }
     .comment-item .comment-actions span:hover { color: #F59E0B; }
+    .comment-item .comment-actions .comment-like-btn.liked {
+        color: #F59E0B;
+        font-weight: 600;
+    }
+    .comment-item .comment-actions .comment-delete-btn:hover { color: #ef4444; }
+    .comment-empty { color: rgba(255,255,255,0.35); }
 </style>
 <body>
     <aside th:replace="~{fragments/sidebar :: sidebar(active='home')}"></aside>
@@ -393,7 +408,7 @@
             </div>
             <div class="song-grid" th:if="${not #lists.isEmpty(recommendedSongs)}" id="recommend-grid">
                 <div class="song-card" th:each="s : ${recommendedSongs}"
-                     th:data-song="${s.toJson()}">
+                     th:data-song="${@songJsonSerializer.toJson(s)}" th:data-song-id="${s.id}">
                     <div class="cover">
                         <img loading="lazy" th:src="${s.coverUrl}" alt="" onerror="this.src='/images/default-cover.svg'">
                         <div class="play-overlay">▶</div>
@@ -422,7 +437,7 @@
 
             <!-- 评论区 -->
             <div class="section-block">
-                <h3>💬 评论区 <span style="font-size:12px;color:rgba(255,255,255,0.35);font-weight:400;margin-left:6px;" th:with="c=${comments}">(<span th:if="${c != null}" th:text="${#lists.size(c)}">0</span><span th:unless="${c != null}">0</span> 条评论)</span></h3>
+                <h3>💬 评论区 <span style="font-size:12px;color:rgba(255,255,255,0.35);font-weight:400;margin-left:6px;">(<span id="comment-count" th:text="${commentCount != null ? commentCount : 0}">0</span> 条评论)</span></h3>
 
                 <div class="comment-input">
                     <div class="avatar">💬</div>
@@ -434,66 +449,36 @@
                 </div>
 
                 <div class="comment-list" id="comment-list">
-                    <!-- 示例评论（静态展示，Thymeleaf可替换）-->
+                    <!-- 评论由后端渲染，JS renderComments() 负责实时刷新 -->
                     <div th:if="${comments != null and not #lists.isEmpty(comments)}"
-                         th:each="c : ${comments}" class="comment-item">
-                        <div class="avatar" th:text="${#strings.substring(c.username != null ? c.username : 'U', 0, 1)}">U</div>
+                         th:each="c : ${comments}" class="comment-item" th:data-id="${c.id}">
+                        <a class="avatar" th:href="@{'/user/' + ${c.userId}}" title="查看TA的主页">
+                            <img th:if="${c.userAvatar != null and not c.userAvatar.isEmpty()}"
+                                 th:src="${c.userAvatar}" alt="头像"
+                                 onerror="this.style.display='none';">
+                            <span th:if="${c.userAvatar == null or c.userAvatar.isEmpty()}"
+                                  th:text="${#strings.substring(c.username != null ? c.username : 'U', 0, 1)}">U</span>
+                        </a>
                         <div class="comment-content">
                             <div class="comment-meta">
-                                <span class="comment-user" th:text="${c.username != null ? c.username : '匿名用户'}">用户名</span>
+                                <a class="comment-user" th:href="@{'/user/' + ${c.userId}}"
+                                   th:text="${c.username != null ? c.username : '匿名用户'}">用户名</a>
                                 <span class="comment-time" th:if="${c.createdAt != null}" th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</span>
                             </div>
                             <div class="comment-text" th:text="${c.content}">评论内容</div>
                             <div class="comment-actions">
-                                <span>👍 <span th:text="${c.likeCount != null ? c.likeCount : 0}">0</span></span>
-                                <span>💬 回复</span>
+                                <span class="comment-like-btn" th:data-id="${c.id}"
+                                      th:classappend="${c.isLikedByCurrentUser} ? 'liked' : ''"
+                                      title="点赞">👍 <span class="like-count" th:text="${c.likeCount != null ? c.likeCount : 0}">0</span></span>
+                                <span class="comment-delete-btn" th:if="${c.canDelete}" th:data-id="${c.id}" title="删除">� 删除</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 没有评论时显示示例评论 -->
-                    <div th:if="${comments == null or #lists.isEmpty(comments)}">
-                        <div class="comment-item">
-                            <div class="avatar" style="background: linear-gradient(135deg, #f59e0b, #f97316);">周</div>
-                            <div class="comment-content">
-                                <div class="comment-meta">
-                                    <span class="comment-user">周末的午后</span>
-                                    <span class="comment-time">2 天前</span>
-                                </div>
-                                <div class="comment-text">这首歌的旋律真的太治愈了！每次听到都会想起大学的时光，感谢这个推荐系统让我重新发现了这首歌 ❤️</div>
-                                <div class="comment-actions">
-                                    <span>👍 128</span>
-                                    <span>💬 回复</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="comment-item">
-                            <div class="avatar" style="background: linear-gradient(135deg, #10b981, #14b8a6);">小</div>
-                            <div class="comment-content">
-                                <div class="comment-meta">
-                                    <span class="comment-user">小雨的夜</span>
-                                    <span class="comment-time">5 天前</span>
-                                </div>
-                                <div class="comment-text">基于协同过滤的推荐果然靠谱，这首之后推荐的几首我都很喜欢！算法牛的👍</div>
-                                <div class="comment-actions">
-                                    <span>👍 56</span>
-                                    <span>💬 回复</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="comment-item">
-                            <div class="avatar" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">听</div>
-                            <div class="comment-content">
-                                <div class="comment-meta">
-                                    <span class="comment-user">听海的声音</span>
-                                    <span class="comment-time">1 周前</span>
-                                </div>
-                                <div class="comment-text">编曲太精致了，副歌部分直接泪目。已加入循环歌单 🎧</div>
-                                <div class="comment-actions">
-                                    <span>👍 89</span>
-                                    <span>💬 回复</span>
-                                </div>
-                            </div>
+                    <!-- 没有评论时显示空状态 -->
+                    <div th:if="${comments == null or #lists.isEmpty(comments)}" id="comment-empty">
+                        <div class="comment-empty">
+                            <p style="text-align:center;color:rgba(255,255,255,0.3);padding:32px 0;font-size:14px;">� 暂无评论，来抢沙发吧~</p>
                         </div>
                     </div>
                 </div>
@@ -552,14 +537,21 @@
                 }
                 card.addEventListener('click', function(e) {
                     if (e.target.closest('.mini-btn')) return;
-                    var data = this.getAttribute('data-song');
-                    if (data) {
-                        try {
-                            var s = JSON.parse(data);
-                            playSong(s);
-                        } catch(e) {
-                            console.error('解析歌曲数据失败:', e);
+                    if (e.target.closest('.play-overlay')) {
+                        var data = this.getAttribute('data-song');
+                        if (data) {
+                            try {
+                                var s = JSON.parse(data);
+                                playSong(s);
+                            } catch(e) {
+                                console.error('解析歌曲数据失败:', e);
+                            }
                         }
+                        return;
+                    }
+                    var songId = this.getAttribute('data-song-id');
+                    if (songId) {
+                        window.location.href = '/song/' + songId;
                     }
                 });
             });
@@ -571,8 +563,8 @@
                 playBigBtn.addEventListener('click', function() {
                     var id = this.dataset.songId;
                     fetch('/api/songs/' + id).then(function(r) { return r.json(); }).then(function(resp) {
-                        if (resp && resp.data) {
-                            playSong(resp.data);
+                        if (resp && resp.data && resp.data.song) {
+                            playSong(resp.data.song);
                         }
                     }).catch(function() {});
                 });
@@ -616,6 +608,7 @@
             }
         });
 
+        // ========== 评论功能 ==========
         function submitComment(form) {
             var textarea = form.querySelector('textarea');
             var content = textarea.value.trim();
@@ -635,13 +628,142 @@
                 body: formData,
                 credentials: 'same-origin'
             })
-            .then(function() {
-                showMessage('message-area', '评论发布成功！', 'success');
-                textarea.value = '';
+            .then(function(r) { return r.json(); })
+            .then(function(resp) {
+                if (resp.success) {
+                    showMessage('message-area', '评论发布成功！', 'success');
+                    textarea.value = '';
+                    // 局部刷新评论列表
+                    renderComments();
+                } else {
+                    showMessage('message-area', resp.message || '评论发布失败', 'error');
+                }
             })
             .catch(function() {
-                showMessage('message-area', '评论发布成功（演示模式）', 'success');
-                textarea.value = '';
+                showMessage('message-area', '评论发布失败，请稍后重试', 'error');
+            });
+        }
+
+        // 评论列表局部刷新
+        function renderComments() {
+            var songIdEl = document.querySelector('input[name="songId"]');
+            if (!songIdEl) return;
+            var listEl = document.getElementById('comment-list');
+            if (!listEl) return;
+            fetch('/song/api/comments/' + songIdEl.value, { credentials: 'same-origin' })
+                .then(function(r) { return r.json(); })
+                .then(function(comments) {
+                    listEl.innerHTML = '';
+                    if (comments && comments.length > 0) {
+                        comments.forEach(function(c) { listEl.appendChild(buildCommentItem(c)); });
+                    } else {
+                        var emptyDiv = document.createElement('div');
+                        emptyDiv.className = 'comment-item';
+                        emptyDiv.innerHTML = '<div class="comment-empty" style="width:100%;text-align:center;color:rgba(255,255,255,0.3);padding:32px 0;font-size:14px;">🎵 暂无评论，来抢沙发吧~</div>';
+                        listEl.appendChild(emptyDiv);
+                    }
+                    var countEl = document.getElementById('comment-count');
+                    if (countEl) countEl.textContent = comments ? comments.length : 0;
+                })
+                .catch(function() {});
+        }
+
+        function buildCommentItem(c) {
+            var item = document.createElement('div');
+            item.className = 'comment-item';
+            var avatarChar = c.username && c.username.length > 0 ? c.username.charAt(0) : 'U';
+            var likeCount = c.likeCount != null ? c.likeCount : 0;
+            var likeClass = c.isLikedByCurrentUser ? ' liked' : '';
+            var deleteBtn = c.canDelete
+                ? '<span class="comment-delete-btn" data-id="' + c.id + '" title="删除">🗑 删除</span>'
+                : '';
+            // 头像：有 avatarUrl 显示图片，否则显示昵称首字符（头像/昵称均可点击进入用户主页）
+            var avatarInner;
+            if (c.userAvatar) {
+                avatarInner = '<img src="' + c.userAvatar + '" alt="头像" onerror="this.style.display=\'none\';">' +
+                             '<span style="display:none;">' + avatarChar + '</span>';
+            } else {
+                avatarInner = '' + avatarChar;
+            }
+            item.innerHTML =
+                '<a class="avatar" href="/user/' + (c.userId || 0) + '" title="查看TA的主页">' + avatarInner + '</a>' +
+                '<div class="comment-content">' +
+                    '<div class="comment-meta">' +
+                        '<a class="comment-user" href="/user/' + (c.userId || 0) + '">' + (c.username || '匿名用户') + '</a>' +
+                        '<span class="comment-time">' + (c.createdAt || '') + '</span>' +
+                    '</div>' +
+                    '<div class="comment-text"></div>' +
+                    '<div class="comment-actions">' +
+                        '<span class="comment-like-btn' + likeClass + '" data-id="' + c.id + '" title="点赞">👍 <span class="like-count">' + likeCount + '</span></span>' +
+                        deleteBtn +
+                    '</div>' +
+                '</div>';
+            item.querySelector('.comment-text').textContent = c.content;
+            return item;
+        }
+
+        // 评论点赞 / 删除（事件委托）
+        document.addEventListener('click', function(e) {
+            var likeBtn = e.target.closest('.comment-like-btn');
+            if (likeBtn) {
+                toggleCommentLike(likeBtn);
+                return;
+            }
+            var deleteBtn = e.target.closest('.comment-delete-btn');
+            if (deleteBtn) {
+                deleteComment(deleteBtn);
+            }
+        });
+
+        function toggleCommentLike(btn) {
+            var id = btn.getAttribute('data-id');
+            if (!id) return;
+            fetch('/song/api/comment/' + id + '/like', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: '',
+                credentials: 'same-origin'
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(resp) {
+                if (resp.success) {
+                    var countEl = btn.querySelector('.like-count');
+                    if (countEl) countEl.textContent = resp.likeCount != null ? resp.likeCount : 0;
+                    if (resp.liked) {
+                        btn.classList.add('liked');
+                        showMessage('message-area', '点赞成功', 'success');
+                    } else {
+                        btn.classList.remove('liked');
+                        showMessage('message-area', '已取消点赞', 'success');
+                    }
+                } else {
+                    showMessage('message-area', resp.message || '操作失败', 'error');
+                }
+            })
+            .catch(function() {
+                showMessage('message-area', '操作失败，请稍后重试', 'error');
+            });
+        }
+
+        function deleteComment(btn) {
+            var id = btn.getAttribute('data-id');
+            if (!id) return;
+            if (!confirm('确定删除这条评论吗？')) return;
+            fetch('/song/api/comment/' + id, {
+                method: 'DELETE',
+                credentials: 'same-origin'
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(resp) {
+                if (resp.success) {
+                    showMessage('message-area', '评论已删除', 'success');
+                    renderComments();
+                } else {
+                    showMessage('message-area', resp.message || '删除失败', 'error');
+                }
+            })
+            .catch(function() {
+                showMessage('message-area', '删除失败，请稍后重试', 'error');
             });
         }
 

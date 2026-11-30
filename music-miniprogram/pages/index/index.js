@@ -47,7 +47,7 @@ Page({
     const song = e.currentTarget.dataset.song;
     const userInfo = wx.getStorageSync('userInfo');
     api.recordPlay(song.id, userInfo ? userInfo.id : 0);
-    wx.navigateTo({ url: `/pages/song-detail/song-detail?id=${song.id}` });
+    wx.navigateTo({ url: `/pages/song-detail/song-detail?id=${song.id}&reason=${encodeURIComponent(song.reason || '')}` });
   },
 
   async filterByGenre(e) {

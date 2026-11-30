@@ -694,11 +694,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3000);
     }
 
-    // 绑定歌曲卡片点击播放
+    // 绑定歌曲卡片点击：▶ 播放覆盖层 → 快速播放；其余区域 → 进入歌曲详情页
     document.querySelectorAll('.song-card').forEach(card => {
         card.addEventListener('click', (e) => {
-            // 如果点击的是按钮（喜欢/添加），不触发播放
+            // 如果点击的是按钮（喜欢/添加），不触发播放/跳转
             if (e.target.closest('.mini-btn') || e.target.closest('.btn-like')) return;
+            // 点击 ▶ 播放覆盖层 → 快速播放
+            if (e.target.closest('.play-overlay')) {
+                const songJson = card.getAttribute('data-song');
+                if (songJson) {
+                    try {
+                        const song = JSON.parse(songJson);
+                        playSong(song);
+                    } catch (err) {
+                        console.warn('解析歌曲数据失败', err);
+                    }
+                }
+                return;
+            }
+            // 其余区域 → 进入歌曲详情页
+            const songId = card.getAttribute('data-song-id');
+            if (songId) {
+                window.location.href = '/song/' + songId;
+                return;
+            }
+            // 兼容无 data-song-id 的卡片：退化为直接播放
             const songJson = card.getAttribute('data-song');
             if (songJson) {
                 try {

@@ -130,3 +130,22 @@
   color: #666;
   font-size: 26rpx;
 }
+
+/* 确保播放时间不被 flex 压缩、视觉上可感知 */
+.song-row {
+  gap: 0;
+}
+.row-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.row-time {
+  display: inline-block;
+  font-size: 22rpx;
+  color: #a78bfa;
+  margin-top: 6rpx;
+  letter-spacing: 0.5rpx;
+  flex-shrink: 0;
+}

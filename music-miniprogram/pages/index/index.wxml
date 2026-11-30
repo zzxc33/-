@@ -35,6 +35,7 @@
           lazy-load="{{true}}"
         />
         <text class="song-title">{{item.title}}</text>
+        <text class="rec-source" wx:if="{{item.reason}}">{{item.reason}}</text>
         <text class="song-artist">{{item.artist}}</text>
       </view>
     </scroll-view>

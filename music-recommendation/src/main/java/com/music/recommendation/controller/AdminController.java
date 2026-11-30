@@ -1,5 +1,7 @@
 package com.music.recommendation.controller;
 
+import com.music.recommendation.common.SecurityUtils;
+import com.music.recommendation.controller.AuthApiController;
 import com.music.recommendation.entity.Song;
 import com.music.recommendation.entity.User;
 import com.music.recommendation.repository.SongRepository;
@@ -8,7 +10,6 @@ import com.music.recommendation.service.SongService;
 import com.music.recommendation.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -41,13 +42,12 @@ public class AdminController {
      * 管理员后台首页
      */
     @GetMapping({"", "/dashboard"})
-    public String dashboard(@AuthenticationPrincipal org.springframework.security.core.userdetails.User principal,
-                            Model model) {
-        if (principal == null) {
+    public String dashboard(Model model) {
+        User admin = SecurityUtils.getCurrentUser();
+        if (admin == null) {
             return "redirect:/login";
         }
-        User admin = userRepository.findByUsername(principal.getUsername()).orElse(null);
-        if (admin == null || !"ROLE_ADMIN".equals(admin.getRole())) {
+        if (!"ROLE_ADMIN".equals(admin.getRole())) {
             return "redirect:/login";
         }
 
@@ -111,6 +111,10 @@ public class AdminController {
             if (id != null) {
                 // 编辑用户
                 userService.updateUser(id, nickname, email, phone, role, password);
+                // 🔴 Bug #7 修复：如果改了密码，立即使该用户的所有 JWT Token 失效
+                if (password != null && !password.isEmpty()) {
+                    AuthApiController.invalidateTokensForUser(id);
+                }
                 result.put("success", true);
                 result.put("message", "用户已更新");
             } else {

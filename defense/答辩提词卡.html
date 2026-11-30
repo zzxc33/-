@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>答辩演示提词卡 · 混合推荐音乐平台</title>
+<style>
+  :root{
+    --ink:#111827;
+    --sub:#4b5563;
+    --line:#d1d5db;
+    --accent:#9f1239;
+    --tint:#f9fafb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    padding:24px;
+    background:#e5e7eb;
+    color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",sans-serif;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .page{
+    width:210mm;
+    min-height:297mm;
+    margin:0 auto 16px;
+    padding:12mm;
+    background:#fff;
+    box-shadow:0 2px 12px rgba(0,0,0,.18);
+  }
+  h1{
+    margin:0 0 2px;
+    font-size:19px;
+    letter-spacing:.5px;
+  }
+  .meta{
+    display:flex;
+    justify-content:space-between;
+    color:var(--sub);
+    font-size:11px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;
+    margin-bottom:10px;
+  }
+  h2{
+    margin:12px 0 6px;
+    font-size:13px;
+    padding-left:7px;
+    border-left:4px solid var(--accent);
+    line-height:1.2;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:11.5px;
+  }
+  th,td{
+    border:1px solid var(--line);
+    padding:4px 5px;
+    vertical-align:top;
+    text-align:left;
+  }
+  th{
+    background:var(--tint);
+    font-weight:600;
+    white-space:nowrap;
+  }
+  td.time{
+    width:52px;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+    font-weight:600;
+    color:var(--accent);
+  }
+  td.path{
+    width:120px;
+    font-family:Consolas,Monaco,monospace;
+    font-size:10.5px;
+    color:#1f2937;
+  }
+  td.say{
+    color:#111827;
+  }
+  .check{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:3px 16px;
+    font-size:11.5px;
+  }
+  .check label{
+    display:flex;
+    gap:6px;
+    align-items:flex-start;
+  }
+  .box{
+    flex:none;
+    width:11px;
+    height:11px;
+    border:1.2px solid #6b7280;
+    margin-top:3px;
+    border-radius:2px;
+  }
+  .quote{
+    background:var(--tint);
+    border-left:3px solid var(--accent);
+    padding:6px 9px;
+    margin:5px 0;
+    font-size:11.5px;
+  }
+  .quote b{color:var(--accent);}
+  .qa{
+    margin:0;
+    padding-left:16px;
+  }
+  .qa li{margin-bottom:5px;font-size:11.5px;}
+  .qa b{color:#111827;}
+  .tip{
+    font-size:10.5px;
+    color:var(--sub);
+  }
+  .footer{
+    margin-top:10px;
+    border-top:1px dashed var(--line);
+    padding-top:6px;
+    font-size:11px;
+    color:var(--sub);
+    display:flex;
+    justify-content:space-between;
+  }
+  .noprint{
+    width:210mm;
+    margin:0 auto 12px;
+    font-size:12px;
+    color:#374151;
+    background:#fffbe6;
+    border:1px solid #f3d19e;
+    padding:8px 10px;
+  }
+  .qr-block{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 12px;
+    background:var(--tint);
+    margin:8px 0 4px;
+  }
+  .qr-block canvas, .qr-block img{
+    width:100px !important;
+    height:100px !important;
+    flex:none;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:3px;
+  }
+  .qr-block .qr-info{flex:1;font-size:11.5px;}
+  .qr-block .qr-title{font-weight:600;margin-bottom:3px;}
+  .qr-block .qr-url{
+    font-family:Consolas,Monaco,monospace;
+    font-size:10.5px;
+    word-break:break-all;
+    color:#1f2937;
+    background:#fff;
+    border:1px dashed var(--line);
+    padding:3px 5px;
+    display:inline-block;
+    width:100%;
+    margin:2px 0 4px;
+  }
+  .qr-block .qr-edit{color:var(--accent);font-size:10.5px;}
+  @page{ size:A4; margin:0; }
+  @media print{
+    body{background:#fff;padding:0;font-size:12px;}
+    .page{box-shadow:none;margin:0;width:auto;min-height:auto;padding:10mm 11mm;page-break-after:always;}
+    .page:last-child{page-break-after:auto;}
+    .noprint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="noprint">打印说明：Ctrl+P → 纸张 A4 → 缩放「默认」→ 勾选「背景图形」→ 打印。建议双面，共 2 页。</div>
+
+<!-- ================= 第 1 页 ================= -->
+<section class="page">
+  <h1>答辩演示提词卡 · 基于混合推荐引擎的智能音乐平台</h1>
+  <div class="meta">
+    <span>软件工程 · 钟靖 · 120230730</span>
+    <span>演示总时长 7:00 ｜ 本地访问 http://localhost:8080</span>
+  </div>
+
+  <h2>上场前 10 项检查（全部打勾再上台）</h2>
+  <div class="check">
+    <label><span class="box"></span><span>MySQL 已启动，库 <code>music_recommendation</code> 有数据（84 用户 / 144 首 / 1865 条交互）</span></label>
+    <label><span class="box"></span><span>应用启动成功，8080 端口无占用</span></label>
+    <label><span class="box"></span><span>已预热 4 个页面：<code>/</code>、<code>/recommend/daily</code>、<code>/profile/stats</code>、<code>/admin/recommend</code></span></label>
+    <label><span class="box"></span><span>普通窗口登录 user，无痕窗口登录 admin，互不干扰</span></label>
+    <label><span class="box"></span><span>验证码可正常显示（点图可刷新）</span></label>
+    <label><span class="box"></span><span>F11 全屏，缩放 110%~125%，隐藏书签栏</span></label>
+    <label><span class="box"></span><span>已关闭微信 / QQ / 邮件通知与自动更新弹窗</span></label>
+    <label><span class="box"></span><span>电源已插，关闭睡眠与屏保</span></label>
+    <label><span class="box"></span><span>录屏兜底文件已放桌面（4~5 分钟完整流程）</span></label>
+    <label><span class="box"></span><span>PPT 与本提词卡已打印 / U 盘备份</span></label>
+  </div>
+
+  <h2>演示流程（按时间走，括号内是逐字口播）</h2>
+  <table>
+    <thead>
+      <tr><th>时间</th><th>页面路径</th><th>操作</th><th>口播原话</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="time">0:00</td>
+        <td class="path">/</td>
+        <td>不登录，搜索"周杰伦"，点开一首歌，试听</td>
+        <td class="say">"首页不登录也能浏览和试听。页面是 Thymeleaf 服务端渲染，公共部分用 fragment 复用，所以首屏不会白屏。"</td>
+      </tr>
+      <tr>
+        <td class="time">0:40</td>
+        <td class="path">/login</td>
+        <td>用 user / user123 登录（输入验证码）</td>
+        <td class="say">"系统做了分级鉴权：浏览、搜索、播放公开；点赞、建歌单、评论必须登录。密码用 BCrypt 存储，Web 端走 Session。"</td>
+      </tr>
+      <tr>
+        <td class="time">1:10</td>
+        <td class="path">/song/{id}</td>
+        <td>点赞、加入歌单、开始播放</td>
+        <td class="say">"这一步的播放和点赞会写进 user_song_interactions 表——它就是推荐引擎的输入数据。"</td>
+      </tr>
+      <tr>
+        <td class="time">2:00</td>
+        <td class="path">/recommend/daily</td>
+        <td>进入每日推荐，刷新一次</td>
+        <td class="say">"推荐不是固定列表。系统按当前用户的交互量自动选择权重档位，交互越多，协同过滤的权重越高。"</td>
+      </tr>
+      <tr>
+        <td class="time">2:50</td>
+        <td class="path">/profile/stats</td>
+        <td>展示三张 ECharts 图</td>
+        <td class="say">"这是行为统计：风格偏好、歌手分布、收听时段，用 ECharts 直接读取聚合结果。"</td>
+      </tr>
+      <tr>
+        <td class="time">3:30</td>
+        <td class="path">/admin/recommend</td>
+        <td>admin / admin123 登录，选一个用户点「诊断」</td>
+        <td class="say">"这是推荐引擎诊断中心。六路信号——ItemCF、ALS、内容推荐、热度、探索、Node2Vec——各自独立出结果，再归一化加权融合成最终 Top-N。"</td>
+      </tr>
+      <tr>
+        <td class="time">4:20</td>
+        <td class="path">/admin/recommend</td>
+        <td>切换到另一个交互量不同的用户，对比档位</td>
+        <td class="say">"交互为 0 时走冷启动：热门一半、随机探索一半；交互越多，权重越偏向协同过滤。这就是按活跃度自适应加权。"</td>
+      </tr>
+      <tr>
+        <td class="time">5:10</td>
+        <td class="path">PPT 表格</td>
+        <td>展示留出法与冷启动模拟结果</td>
+        <td class="say">"两组实验，指标是 P@5、P@10、NDCG@5。结论很明确：在当前小规模数据下，ItemCF 最强，混合引擎没有领先。"</td>
+      </tr>
+      <tr>
+        <td class="time">5:35</td>
+        <td class="path">PPT 或口头</td>
+        <td>主动说明原因</td>
+        <td class="say">"原因是数据稀疏、交互集中，加权融合会稀释 ItemCF 的排序优势；后续可以做权重网格搜索或引入学习排序来改进。"</td>
+      </tr>
+      <tr>
+        <td class="time">5:50</td>
+        <td class="path">微信开发者工具</td>
+        <td>打开 music-miniprogram，演示首页与歌曲详情</td>
+        <td class="say">"小程序和 Web 共用同一套 REST API，只是鉴权从 Session 换成 UUID Token，业务逻辑没有重复实现。"</td>
+      </tr>
+      <tr>
+        <td class="time">6:30</td>
+        <td class="path">/druid/ 或 /swagger-ui.html</td>
+        <td>各停 3 秒，不展开</td>
+        <td class="say">"另外接了 Druid 监控和 Swagger 接口文档，用于运行期观测和联调。"</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span>第 1 页 / 共 2 页</span>
+    <span>口诀：先跑通故事线，再讲技术点，最后给数据</span>
+  </div>
+</section>
+
+<!-- ================= 第 2 页 ================= -->
+<section class="page">
+  <h1>技术话术与应急（背这三段就够）</h1>
+  <div class="meta">
+    <span>答辩演示提词卡</span>
+    <span>第 2 页 / 共 2 页</span>
+  </div>
+
+  <h2>三个必须说出口的技术亮点</h2>
+  <div class="quote">
+    <b>冷启动：</b>交互数为 0 时自动退化为"热门 50% + 随机探索 50%"；Node2Vec 向量不可用时，该路权重自动转给内容推荐。系统在没数据时也不会空转。
+  </div>
+  <div class="quote">
+    <b>可观测性：</b>不是只给一个黑盒列表。六路信号每一路都能单独查、能对比、能评估，推荐结果可解释、可验证。
+  </div>
+  <div class="quote">
+    <b>双端统一：</b>Web 与小程序共用同一套 Controller 与 Service，差异只在鉴权过滤器，新增功能不用写两遍。
+  </div>
+
+  <h2>最可能被追问的 4 个问题（答要点即可，别展开）</h2>
+  <ol class="qa">
+    <li><b>混合推荐为什么指标不如纯 CF？</b> 数据规模小（84 用户、1865 条交互）且交互集中，ItemCF 已接近上限；加权融合在小样本下稀释了强信号；权重是人工分档，未做网格搜索。这是本课题的真实结论，也是后续改进方向。</li>
+    <li><b>六档权重怎么定的？</b> 按交互量分档（0 / 1–3 / 4–10 / 11–30 / 31–100 / 100+），初始值参考工业实践，再结合本库数据人工调参；权重写在 application.yml，可热改，诊断后台可现场验证效果。</li>
+    <li><b>Node2Vec 怎么用？</b> 把用户-歌曲交互序列构图，训练出歌曲向量存入 song_vectors 表；推荐时用余弦相似度召回相似歌曲，作为六路中的一路，向量缺失时自动降级。</li>
+    <li><b>为什么不用 Redis？</b> 单机部署、数据量小，Caffeine 本地缓存（TTL 5 分钟、上限 1000 条）已经够用；引入 Redis 会增加运维成本和故障点，属于过度设计。</li>
+  </ol>
+
+  <h2>现场故障应对（不要现场查日志）</h2>
+  <table>
+    <thead>
+      <tr><th style="width:31%">故障</th><th>处理动作</th><th style="width:38%">口头补一句</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>页面 500 / 白屏</td><td>立刻切到录屏，继续讲</td><td>"演示环境有点问题，我用录屏继续说明。"</td></tr>
+      <tr><td>推荐列表为空</td><td>换一个交互多的账号，或继续讲</td><td>"这个账号交互不足，正好触发了冷启动路径。"</td></tr>
+      <tr><td>数据库连不上</td><td>切服务器版链接或录屏</td><td>"我准备了线上版本，直接看这个。"</td></tr>
+      <tr><td>时间不够</td><td>砍掉 0:40–2:50，直接跳到 3:30 诊断 + 5:10 评估</td><td>"重点看推荐引擎和实验结果。"</td></tr>
+      <tr><td>老师打断提问</td><td>停下来先答，答完问"我继续演示还是接着讲？"</td><td>不要一边点鼠标一边答。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>节奏提醒</h2>
+  <div class="check" style="grid-template-columns:1fr;">
+    <label><span class="box"></span><span>每切一个页面前，先说"接下来看……"，再点鼠标——让老师有预期。</span></label>
+    <label><span class="box"></span><span>每讲完一个功能，用一句话收结论，不要停在操作上。</span></label>
+    <label><span class="box"></span><span>语速放慢一档，鼠标移动放慢，页面加载时不要沉默，用那句话填满。</span></label>
+    <label><span class="box"></span><span>被问到不会的：先肯定问题价值，说"这一点我目前验证到的是……，进一步可以做……"，不要硬编。</span></label>
+  </div>
+
+  <div class="quote" style="margin-top:10px;">
+    <b>收尾一句：</b>"以上是系统的完整演示。核心工作量在混合推荐引擎的六路融合、按活跃度自适应加权，以及配套的离线评估与可观测诊断后台。请各位老师批评指正。"
+  </div>
+
+  <div class="qr-block">
+    <canvas id="qr"></canvas>
+    <div class="qr-info">
+      <div class="qr-title">🌐 线上版访问二维码（备用）</div>
+      <div class="qr-url" id="qr-url">https://你的服务器公网IP/</div>
+      <div class="qr-edit">← 把上面改成你部署后的真实域名或公网 IP，刷新页面即重绘二维码。现场用手机扫，老师可直接打开体验。</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>答辩演示提词卡 · 钟靖</span>
+    <span>本页建议单独打印，放在手边</span>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+  (function(){
+    var urlEl = document.getElementById('qr-url');
+    var canvas = document.getElementById('qr');
+    if (!canvas) return;
+    var url = urlEl ? urlEl.textContent.trim() : '';
+    if (window.QRCode && url) {
+      try {
+        new QRCode(canvas, {
+          text: url,
+          width: 240,
+          height: 240,
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } catch(e){ canvas.style.display='none'; }
+    } else {
+      canvas.style.display='none';
+    }
+  })();
+</script>
+
+</body>
+</html>

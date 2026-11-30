@@ -1,9 +1,9 @@
 package com.music.recommendation.controller;
 
+import com.music.recommendation.common.SecurityUtils;
 import com.music.recommendation.entity.User;
 import com.music.recommendation.service.SongService;
 import com.music.recommendation.service.UserService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,13 +28,11 @@ public class UserStatsController {
     }
 
     @GetMapping
-    public String userStats(@AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser,
-                            Model model) {
-        if (currentUser == null) {
+    public String userStats(Model model) {
+        User user = SecurityUtils.getCurrentUser();
+        if (user == null) {
             return "redirect:/login";
         }
-        User user = userService.findByUsername(currentUser.getUsername()).orElse(null);
-        if (user == null) return "redirect:/login";
         Long userId = user.getId();
 
         // 1. 最常聽的風格（餅圖）

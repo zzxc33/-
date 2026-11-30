@@ -39,6 +39,14 @@ public class Comment {
     @Transient
     private String userAvatar;
 
+    /** 当前登录用户是否已点赞（页面渲染用，非持久化） */
+    @Transient
+    private boolean isLikedByCurrentUser = false;
+
+    /** 当前登录用户是否为作者（有删除权限） */
+    @Transient
+    private boolean canDelete = false;
+
     public Comment(Long songId, Long userId, String content) {
         this.songId = songId;
         this.userId = userId;

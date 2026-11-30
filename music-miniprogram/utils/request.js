@@ -54,6 +54,7 @@ module.exports = {
   recordPlay: (id, userId) => request({ url: `/api/songs/${id}/play?userId=${userId || 0}`, method: 'POST' }),
   toggleLike: (id, userId) => request({ url: `/api/songs/${id}/like?userId=${userId}`, method: 'POST' }),
   likedSongs: (userId) => request({ url: `/api/users/${userId}/liked` }),
+  recentPlays: (userId, limit) => request({ url: `/api/users/${userId}/recent?limit=${limit || 30}` }),
   hotPlaylists: (limit) => request({ url: `/api/playlists?limit=${limit || 10}` }),
   playlistDetail: (id) => request({ url: `/api/playlists/${id}` }),
   login: (username, password) => request({
@@ -63,5 +64,9 @@ module.exports = {
     url: '/api/auth/register', method: 'POST', data: { username, password, email }
   }),
   me: () => request({ url: '/api/auth/me' }),
-  logout: () => request({ url: '/api/auth/logout', method: 'POST' })
+  logout: () => request({ url: '/api/auth/logout', method: 'POST' }),
+  getComments: (songId) => request({ url: `/api/songs/${songId}/comments` }),
+  addComment: (songId, content) => request({ url: `/api/songs/${songId}/comments`, method: 'POST', data: { content } }),
+  likeComment: (id) => request({ url: `/api/comments/${id}/like`, method: 'POST' }),
+  deleteComment: (id) => request({ url: `/api/comments/${id}`, method: 'DELETE' })
 };

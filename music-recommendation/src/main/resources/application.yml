@@ -1,6 +1,12 @@
 server:
   port: 8080
 
+  # 🟢 响应编码：强制 UTF-8 并附带 charset，避免 PowerShell/旧客户端把 JSON 中文按 Latin-1 解码成乱码
+  servlet:
+    encoding:
+      charset: UTF-8
+      force-response: true
+
   # 🟢 性能优化：Gzip 压缩
   compression:
     enabled: true

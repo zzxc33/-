@@ -1,13 +1,12 @@
 package com.music.recommendation.controller;
 
 import com.music.recommendation.common.ApiResponse;
+import com.music.recommendation.common.SecurityUtils;
 import com.music.recommendation.entity.Song;
 import com.music.recommendation.entity.User;
-import com.music.recommendation.repository.UserRepository;
 import com.music.recommendation.service.PlaylistService;
 import com.music.recommendation.service.SongService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -24,24 +23,25 @@ public class MusicApiController {
 
     private final SongService songService;
     private final PlaylistService playlistService;
-    private final UserRepository userRepository;
 
     public MusicApiController(SongService songService,
-                              PlaylistService playlistService,
-                              UserRepository userRepository) {
+                              PlaylistService playlistService) {
         this.songService = songService;
         this.playlistService = playlistService;
-        this.userRepository = userRepository;
     }
 
     // ==================== 首页聚合接口 ====================
 
-    /** 首页一次性返回：推荐 + 热门 + 最新 + 风格 */
+    /**
+     * 首页一次性返回：推荐 + 热门 + 最新 + 风格
+     * 安全改造：登录时 userId 以安全上下文为准，忽略前端传入（防止篡改他人身份获取个性化推荐）
+     */
     @GetMapping("/home")
     public ApiResponse<Map<String, Object>> home(
             @RequestParam(required = false, defaultValue = "0") Long userId) {
+        Long effectiveUserId = SecurityUtils.isAuthenticated() ? SecurityUtils.getCurrentUserId() : userId;
         Map<String, Object> data = new HashMap<>();
-        data.put("recommend", songService.getRecommendedSongs(userId, 12));
+        data.put("recommend", songService.getRecommendedSongs(effectiveUserId, 12));
         data.put("hot", songService.getHotSongs(10));
         data.put("new", songService.getNewSongs(10));
         data.put("genres", songService.getAllGenres());
@@ -54,7 +54,9 @@ public class MusicApiController {
     public ApiResponse<List<?>> recommend(
             @RequestParam(required = false, defaultValue = "0") Long userId,
             @RequestParam(required = false, defaultValue = "12") int limit) {
-        return ApiResponse.ok(songService.getRecommendedSongs(userId, limit));
+        // 登录时用真实身份，防止通过 userId 参数窥探他人推荐列表
+        Long effectiveUserId = SecurityUtils.isAuthenticated() ? SecurityUtils.getCurrentUserId() : userId;
+        return ApiResponse.ok(songService.getRecommendedSongs(effectiveUserId, limit));
     }
 
     // ==================== 歌曲 ====================
@@ -118,24 +120,20 @@ public class MusicApiController {
         return ApiResponse.ok(playlistService.getHotPlaylists(clampLimit(limit)));
     }
 
-    /** 当前登录用户的歌单列表（JWT 或表单登录均可） */
+    /**
+     * 当前登录用户的歌单列表（JWT 或表单登录均可）
+     * 安全改造：统一使用 SecurityUtils，消除原先 15 行重复 principal 解析逻辑
+     */
     @GetMapping("/playlists/mine")
-    public ResponseEntity<ApiResponse<List<?>>> myPlaylists(
-            @AuthenticationPrincipal User currentUserEntity) {
-        // JWT 登录时 principal 是 entity.User，表单登录时是 UserDetails
-        // 兼容两种情况：直接用 entity.User 类型
-        if (currentUserEntity == null) {
-            // 表单登录回退方案：从 UserDetails 取 username
-            Object principal = org.springframework.security.core.context.SecurityContextHolder
-                    .getContext().getAuthentication().getPrincipal();
-            if (principal instanceof org.springframework.security.core.userdetails.User ud) {
-                currentUserEntity = userRepository.findByUsername(ud.getUsername()).orElse(null);
-            }
-        }
-        if (currentUserEntity == null) {
+    public ResponseEntity<ApiResponse<List<?>>> myPlaylists() {
+        if (!SecurityUtils.isAuthenticated()) {
             return ApiResponse.unauthorizedEntity("请先登录");
         }
-        return ResponseEntity.ok(ApiResponse.ok(playlistService.getUserPlaylists(currentUserEntity.getId())));
+        User currentUser = SecurityUtils.getCurrentUser();
+        if (currentUser == null || currentUser.getId() == null) {
+            return ApiResponse.unauthorizedEntity("登录状态异常，请重新登录");
+        }
+        return ResponseEntity.ok(ApiResponse.ok(playlistService.getUserPlaylists(currentUser.getId())));
     }
 
     @GetMapping("/playlists/search")
@@ -163,27 +161,62 @@ public class MusicApiController {
 
     // ==================== 用户交互（点赞/播放计数） ====================
 
+    /**
+     * 记录播放
+     * 安全改造：userId 从 JWT/表单登录的 SecurityContext 取，彻底阻止前端伪造他人身份刷播放量
+     * 未登录时 userId=0 仅更新歌曲总播放计数，不写入 user_song_interactions 表
+     */
     @PostMapping("/songs/{id}/play")
-    public ApiResponse<Map<String, Object>> recordPlay(
-            @PathVariable Long id,
-            @RequestParam(required = false, defaultValue = "0") Long userId) {
+    public ApiResponse<Map<String, Object>> recordPlay(@PathVariable Long id) {
+        Long userId = SecurityUtils.isAuthenticated() ? SecurityUtils.getCurrentUserId() : 0L;
         songService.recordPlay(userId, id);
         return ApiResponse.ok(Map.of("success", true));
     }
 
+    /**
+     * 切换点赞
+     * 安全改造：强制要求登录，userId 必须从 SecurityContext 获取
+     * —— 攻击者即使传 ?userId=1 也不会生效
+     */
     @PostMapping("/songs/{id}/like")
-    public ApiResponse<Map<String, Object>> toggleLike(
-            @PathVariable Long id,
-            @RequestParam(required = false, defaultValue = "0") Long userId) {
-        if (userId <= 0) return ApiResponse.unauthorized("请先登录");
+    public ApiResponse<Map<String, Object>> toggleLike(@PathVariable Long id) {
+        if (!SecurityUtils.isAuthenticated()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED, "请先登录");
+        }
+        Long userId = SecurityUtils.getCurrentUserId();
         songService.recordLike(userId, id);
         boolean liked = songService.isLiked(userId, id);
         return ApiResponse.ok(Map.of("liked", liked));
     }
 
+    /**
+     * 当前登录用户的收藏歌曲
+     * 安全改造：强制要求登录，仅返回当前用户自己的收藏，忽略路径中的 userId 参数
+     * （路径保留 /users/{userId}/liked 是为了小程序路由兼容）
+     */
     @GetMapping("/users/{userId}/liked")
     public ApiResponse<List<?>> likedSongs(@PathVariable Long userId) {
-        return ApiResponse.ok(songService.getLikedSongs(userId));
+        if (!SecurityUtils.isAuthenticated()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED, "请先登录");
+        }
+        // 忽略路径参数 userId，只认安全上下文中的真实用户
+        return ApiResponse.ok(songService.getLikedSongs(SecurityUtils.getCurrentUserId()));
+    }
+
+    /**
+     * 当前登录用户的最近播放记录
+     * 安全改造：同 likedSongs，仅当前用户本人可查看
+     */
+    @GetMapping("/users/{userId}/recent")
+    public ApiResponse<List<?>> recentPlays(@PathVariable Long userId,
+            @RequestParam(required = false, defaultValue = "30") int limit) {
+        if (!SecurityUtils.isAuthenticated()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED, "请先登录");
+        }
+        return ApiResponse.ok(songService.getUserRecentPlays(SecurityUtils.getCurrentUserId(), clampLimit(limit)));
     }
 
     // ==================== 藝人/歌手 ====================

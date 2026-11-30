@@ -7,11 +7,15 @@ Page({
     songId: null,
     song: null,
     related: [],
-    isLiked: false
+    isLiked: false,
+    comments: [],
+    commentText: '',
+    sourceReason: ''
   },
 
   onLoad(options) {
-    this.setData({ songId: options.id });
+    const reason = options.reason ? decodeURIComponent(options.reason) : '';
+    this.setData({ songId: options.id, sourceReason: reason });
     this.loadDetail();
   },
 
@@ -33,9 +37,91 @@ Page({
           console.debug('检查点赞状态失败', e);
         }
       }
+      this.loadComments();
     } catch (e) {
       wx.showToast({ title: '加载失败', icon: 'none' });
     }
+  },
+
+  async loadComments() {
+    try {
+      const comments = await api.getComments(this.data.songId);
+      this.setData({ comments: comments || [] });
+    } catch (e) {
+      console.debug('加载评论失败', e);
+    }
+  },
+
+  onCommentInput(e) {
+    this.setData({ commentText: e.detail.value });
+  },
+
+  async submitComment() {
+    const content = (this.data.commentText || '').trim();
+    if (!content) {
+      wx.showToast({ title: '请输入评论内容', icon: 'none' });
+      return;
+    }
+    const userInfo = wx.getStorageSync('userInfo');
+    if (!userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      setTimeout(() => wx.navigateTo({ url: '/pages/login/login' }), 600);
+      return;
+    }
+    try {
+      const comment = await api.addComment(this.data.songId, content);
+      this.setData({
+        comments: [comment, ...this.data.comments],
+        commentText: ''
+      });
+      wx.showToast({ title: '评论成功', icon: 'none' });
+    } catch (e) {
+      console.debug('发布评论失败', e);
+    }
+  },
+
+  async toggleCommentLike(e) {
+    const userInfo = wx.getStorageSync('userInfo');
+    if (!userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      setTimeout(() => wx.navigateTo({ url: '/pages/login/login' }), 600);
+      return;
+    }
+    const id = e.currentTarget.dataset.id;
+    const index = e.currentTarget.dataset.index;
+    try {
+      const data = await api.likeComment(id);
+      const comments = this.data.comments.slice();
+      const c = comments[index];
+      if (c) {
+        c.isLikedByCurrentUser = data.liked;
+        c.likeCount = data.likeCount;
+        this.setData({ comments });
+      }
+    } catch (e) {
+      console.debug('点赞评论失败', e);
+    }
+  },
+
+  deleteComment(e) {
+    const id = e.currentTarget.dataset.id;
+    const index = e.currentTarget.dataset.index;
+    wx.showModal({
+      title: '删除评论',
+      content: '确定删除这条评论吗？',
+      success: async (res) => {
+        if (!res.confirm) return;
+        try {
+          await api.deleteComment(id);
+          const comments = this.data.comments.slice();
+          comments.splice(index, 1);
+          this.setData({ comments });
+          wx.showToast({ title: '已删除', icon: 'none' });
+        } catch (e) {
+          console.debug('删除评论失败', e);
+        }
+      }
+    });
   },
 
   async toggleLike() {

@@ -42,6 +42,11 @@ public class CollaborativeRecommender {
     /** 物品协同过滤权重 */
     private static final double ITEM_CF_WEIGHT = 0.4;
 
+    /** 推荐来源标签（User-CF） */
+    private static final String SOURCE_USER_CF = "相似用户也喜欢";
+    /** 推荐来源标签（Item-CF） */
+    private static final String SOURCE_ITEM_CF = "和你听过的歌相似";
+
     /**
      * 为用户生成协同过滤推荐
      * @param userId 用户ID
@@ -63,13 +68,20 @@ public class CollaborativeRecommender {
         // 2. 基于物品的协同过滤
         Map<Long, Double> itemBasedScores = getItemBasedRecommendations(userId, userSongIds, limit);
 
-        // 3. 融合两种策略的评分
+        // 3. 融合两种策略的评分 + 来源追踪（哪种子路贡献更大，reason 就归谁）
         Map<Long, Double> finalScores = new HashMap<>();
+        Map<Long, String> cfSourceMap = new HashMap<>();
         for (Map.Entry<Long, Double> entry : userBasedScores.entrySet()) {
             finalScores.merge(entry.getKey(), entry.getValue() * USER_CF_WEIGHT, Double::sum);
+            cfSourceMap.put(entry.getKey(), SOURCE_USER_CF);
         }
         for (Map.Entry<Long, Double> entry : itemBasedScores.entrySet()) {
             finalScores.merge(entry.getKey(), entry.getValue() * ITEM_CF_WEIGHT, Double::sum);
+            double itemContrib = entry.getValue() * ITEM_CF_WEIGHT;
+            double userContrib = userBasedScores.getOrDefault(entry.getKey(), 0.0) * USER_CF_WEIGHT;
+            if (!cfSourceMap.containsKey(entry.getKey()) || itemContrib > userContrib) {
+                cfSourceMap.put(entry.getKey(), SOURCE_ITEM_CF);
+            }
         }
 
         // 4. 按分数排序，批量加载返回（消除 N+1）
@@ -80,7 +92,9 @@ public class CollaborativeRecommender {
                 .collect(Collectors.toList());
         Map<Long, Song> songMap = songRepository.findAllById(topIds).stream()
                 .collect(Collectors.toMap(Song::getId, s -> s, (a, b) -> a));
-        return topIds.stream().map(songMap::get).filter(Objects::nonNull).collect(Collectors.toList());
+        return topIds.stream().map(songMap::get).filter(Objects::nonNull)
+                .peek(s -> s.setReason(cfSourceMap.getOrDefault(s.getId(), SOURCE_USER_CF)))
+                .collect(Collectors.toList());
     }
 
     // ==================== 基于用户的协同过滤 ====================

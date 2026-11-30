@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>开题答辩 · 音乐资源推荐与歌单管理系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;560;590;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==================== CSS VARIABLES (Linear Style) ==================== */
+:root{
+  --acid-lime:#e4f222;
+  --pulse-green:#27a644;
+  --coral-red:#eb5757;
+  --signal-teal:#02b8cc;
+  --iris-violet:#6366f1;
+  --void:#08090a;
+  --carbon:#0f1011;
+  --obsidian:#161718;
+  --graphite:#23252a;
+  --smoke:#383b3f;
+  --ash:#62666d;
+  --fog:#8a8f98;
+  --mist:#d0d6e0;
+  --bone:#e5e5e6;
+  --paper:#ffffff;
+  --font-display:'Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  --font-mono:'JetBrains Mono',Consolas,monospace;
+  --radius-card:12px;
+  --radius-btn:6px;
+  --radius-pill:9999px;
+}
+
+/* ==================== GLOBAL ==================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1a1a;color:var(--mist);font-family:var(--font-display);font-feature-settings:'cv01','ss03','zero';}
+
+/* ==================== CANVAS ==================== */
+.deck{
+  position:fixed;top:50%;left:50%;
+  width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(1);
+  transform-origin:center center;
+  background:var(--void);color:var(--mist);
+  box-shadow:0 10px 60px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.2);
+  overflow:hidden;
+}
+
+/* ==================== SLIDES ==================== */
+.slide{
+  position:absolute;inset:0;
+  padding-top:56px;padding-bottom:56px;padding-left:72px;padding-right:72px;
+  opacity:0;visibility:hidden;
+  transition:opacity .5s cubic-bezier(.2,.7,.2,1),visibility .5s;
+  display:grid;
+}
+.slide.active{opacity:1;visibility:visible;}
+
+/* ==================== CHROME ==================== */
+.chrome-top,.chrome-bottom{
+  position:absolute;left:0;right:0;
+  height:40px;padding:0 72px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:var(--fog);letter-spacing:.08em;
+  z-index:10;
+}
+.chrome-top{top:0;}
+.chrome-bottom{bottom:0;}
+.brand-dot{width:6px;height:6px;border-radius:50%;background:var(--acid-lime);display:inline-block;margin-right:10px;vertical-align:middle;box-shadow:0 0 8px var(--acid-lime);}
+.page-num em{color:var(--acid-lime);font-style:normal;font-weight:600;margin-right:2px;font-variant-numeric:tabular-nums;}
+
+.deck:has(.s-close.active) .chrome-top,
+.deck:has(.s-close.active) .chrome-bottom{opacity:0;visibility:hidden;}
+
+/* ==================== NAV DOTS ==================== */
+.nav-dots{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:50;}
+.nav-dots .dot{width:6px;height:6px;border-radius:3px;background:var(--smoke);transition:all .3s;cursor:pointer;}
+.nav-dots .dot.active{width:22px;background:var(--acid-lime);}
+
+/* ==================== TYPOGRAPHY ==================== */
+.kicker{font-size:11px;color:var(--acid-lime);font-weight:500;letter-spacing:.16em;text-transform:uppercase;}
+.h-display{font-size:68px;font-weight:590;line-height:.96;letter-spacing:-.022em;color:var(--paper);}
+.h-1{font-size:46px;font-weight:590;line-height:1.04;letter-spacing:-.022em;color:var(--paper);}
+.h-2{font-size:30px;font-weight:560;line-height:1.15;letter-spacing:-.015em;color:var(--bone);}
+.h-3{font-size:20px;font-weight:560;line-height:1.25;color:var(--bone);}
+.lead{font-size:17px;font-weight:400;line-height:1.6;color:var(--mist);max-width:62ch;}
+.body{font-size:14px;font-weight:400;line-height:1.6;color:var(--mist);}
+.mono{font-family:var(--font-mono);font-size:12px;color:var(--acid-lime);background:rgba(228,242,34,.08);padding:2px 8px;border-radius:4px;}
+
+/* ==================== STAGGER ==================== */
+.stagger > *{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+.slide.active .stagger > *{opacity:1;transform:translateY(0);}
+.slide.active .stagger > *:nth-child(1){transition-delay:.06s;}
+.slide.active .stagger > *:nth-child(2){transition-delay:.12s;}
+.slide.active .stagger > *:nth-child(3){transition-delay:.18s;}
+.slide.active .stagger > *:nth-child(4){transition-delay:.24s;}
+.slide.active .stagger > *:nth-child(5){transition-delay:.30s;}
+.slide.active .stagger > *:nth-child(6){transition-delay:.36s;}
+.slide.active .stagger > *:nth-child(7){transition-delay:.42s;}
+
+/* ==================== HORIZONTAL RULE ==================== */
+.hairline{height:1px;background:var(--graphite);width:100%;}
+.acid-line{height:2px;background:var(--acid-lime);width:40px;}
+
+/* ==================== CARD ==================== */
+.card{
+  background:var(--obsidian);
+  border:1px solid var(--graphite);
+  border-radius:var(--radius-card);
+  padding:28px;
+  transition:border-color .3s;
+}
+.card:hover{border-color:var(--acid-lime);}
+
+/* ==================== T01-C COVER MINIMAL ==================== */
+.s-cover-min{grid-template-rows:1fr auto 1fr;padding:0;}
+.s-cover-min .cover-main{grid-row:2;padding-left:96px;padding-right:96px;}
+.s-cover-min .cover-tag{font-size:13px;color:var(--acid-lime);font-weight:500;letter-spacing:.2em;text-transform:uppercase;margin-bottom:28px;display:flex;align-items:center;gap:12px;}
+.s-cover-min .cover-tag::before{content:'';width:48px;height:1px;background:var(--acid-lime);}
+.s-cover-min .cover-title{font-size:56px;font-weight:590;line-height:1.02;letter-spacing:-.022em;color:var(--paper);margin-bottom:16px;}
+.s-cover-min .cover-subtitle{font-size:24px;font-weight:400;line-height:1.4;color:var(--fog);max-width:72ch;margin-bottom:48px;}
+.s-cover-min .cover-meta{display:flex;gap:56px;}
+.s-cover-min .cover-meta .meta-item .meta-label{font-size:10px;color:var(--fog);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;}
+.s-cover-min .cover-meta .meta-item .meta-value{font-size:15px;color:var(--bone);font-weight:500;}
+.s-cover-min .cover-ornament{position:absolute;right:96px;top:50%;transform:translateY(-50%);width:280px;height:280px;border:2px solid var(--graphite);border-radius:50%;}
+.s-cover-min .cover-ornament::before{content:'';position:absolute;inset:24px;border:1px dashed var(--acid-lime);border-radius:50%;opacity:.4;animation:spin 60s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ==================== T02 AGENDA ==================== */
+.s-agenda .agenda-wrap{display:flex;flex-direction:column;justify-content:center;height:100%;max-width:1000px;}
+.s-agenda .agenda-header{margin-bottom:48px;}
+.s-agenda .agenda-items{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 40px;}
+.s-agenda .agenda-item{display:flex;align-items:flex-start;gap:20px;padding:20px 24px;background:var(--obsidian);border:1px solid var(--graphite);border-radius:10px;transition:all .3s;}
+.s-agenda .agenda-item:hover{border-color:var(--acid-lime);background:rgba(228,242,34,.03);}
+.s-agenda .agenda-item .num{font-family:var(--font-mono);font-size:14px;color:var(--acid-lime);font-weight:600;flex-shrink:0;margin-top:2px;}
+.s-agenda .agenda-item .text .title{font-size:17px;color:var(--bone);font-weight:500;margin-bottom:4px;}
+.s-agenda .agenda-item .text .desc{font-size:12px;color:var(--fog);}
+
+/* ==================== T10 FEATURE SPLIT ==================== */
+.s-split{grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+.s-split .split-left .split-kicker{font-size:11px;color:var(--acid-lime);font-weight:500;letter-spacing:.16em;text-transform:uppercase;margin-bottom:16px;}
+.s-split .split-left .split-h{font-size:44px;font-weight:590;line-height:1.08;letter-spacing:-.022em;color:var(--paper);margin-bottom:24px;}
+.s-split .split-left .split-body{font-size:15px;line-height:1.7;color:var(--mist);margin-bottom:20px;}
+.s-split .split-right{display:flex;flex-direction:column;gap:20px;}
+.s-split .stat-card{background:var(--obsidian);border:1px solid var(--graphite);border-radius:12px;padding:24px;position:relative;overflow:hidden;}
+.s-split .stat-card .stat-num{font-size:40px;font-weight:590;color:var(--acid-lime);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;margin-bottom:6px;}
+.s-split .stat-card .stat-label{font-size:13px;color:var(--fog);}
+.s-split .stat-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--acid-lime);opacity:.7;}
+
+/* ==================== T05 TEAM CARDS ==================== */
+.s-cards .cards-wrap{display:flex;flex-direction:column;justify-content:center;height:100%;}
+.s-cards .cards-header{margin-bottom:40px;}
+.s-cards .cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.s-cards .val-card{background:var(--obsidian);border:1px solid var(--graphite);border-radius:14px;padding:28px;transition:all .3s;position:relative;overflow:hidden;}
+.s-cards .val-card:hover{border-color:var(--acid-lime);transform:translateY(-2px);}
+.s-cards .val-card .val-icon{width:44px;height:44px;border-radius:10px;background:rgba(228,242,34,.08);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.s-cards .val-card .val-icon svg{width:22px;height:22px;stroke:var(--acid-lime);fill:none;stroke-width:2;}
+.s-cards .val-card .val-title{font-size:18px;color:var(--bone);font-weight:600;margin-bottom:10px;}
+.s-cards .val-card .val-body{font-size:14px;line-height:1.6;color:var(--mist);}
+.s-cards .val-card::after{content:'';position:absolute;bottom:0;left:28px;width:40px;height:2px;background:var(--acid-lime);transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.s-cards .val-card:hover::after{transform:scaleX(1);}
+
+/* ==================== T06 REFINE LIST ==================== */
+.s-refine .refine-wrap{display:flex;flex-direction:column;justify-content:center;height:100%;}
+.s-refine .refine-header{margin-bottom:36px;}
+.s-refine .refine-list{display:flex;flex-direction:column;gap:14px;}
+.s-refine .refine-item{display:flex;gap:24px;padding:18px 22px;background:var(--obsidian);border:1px solid var(--graphite);border-radius:10px;transition:all .3s;}
+.s-refine .refine-item:hover{border-color:var(--acid-lime);}
+.s-refine .refine-item .ri-num{font-family:var(--font-mono);font-size:13px;color:var(--acid-lime);font-weight:600;flex-shrink:0;min-width:32px;}
+.s-refine .refine-item .ri-content .ri-title{font-size:16px;color:var(--bone);font-weight:500;margin-bottom:4px;}
+.s-refine .refine-item .ri-content .ri-desc{font-size:13px;color:var(--fog);line-height:1.55;}
+
+/* ==================== T20 DENSE LIST (研究内容/进度) ==================== */
+.s-dense .dense-wrap{display:flex;flex-direction:column;justify-content:center;height:100%;}
+.s-dense .dense-header{margin-bottom:32px;}
+.s-dense .dense-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 18px;}
+.s-dense .dense-item{background:var(--obsidian);border:1px solid var(--graphite);border-radius:8px;padding:16px 18px;transition:border-color .3s;}
+.s-dense .dense-item:hover{border-color:var(--acid-lime);}
+.s-dense .dense-item .di-num{font-family:var(--font-mono);font-size:11px;color:var(--acid-lime);font-weight:600;margin-bottom:6px;}
+.s-dense .dense-item .di-title{font-size:15px;color:var(--bone);font-weight:500;margin-bottom:4px;}
+.s-dense .dense-item .di-body{font-size:12px;color:var(--fog);line-height:1.5;}
+
+/* ==================== T23 FREE SINGLE (技术路线) ==================== */
+.s-free-single .free-wrap{display:flex;flex-direction:column;height:100%;}
+.s-free-single .free-header{margin-bottom:28px;}
+.s-free-single .arch-diagram{flex:1;background:var(--obsidian);border:1px solid var(--graphite);border-radius:14px;padding:32px;position:relative;overflow:hidden;}
+.s-free-single .arch-diagram::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(228,242,34,.06),transparent 60%);pointer-events:none;}
+.s-free-single .arch-layers{display:flex;flex-direction:column;gap:10px;height:100%;position:relative;z-index:1;}
+.s-free-single .arch-layer{border-radius:8px;padding:12px 20px;display:flex;align-items:center;gap:16px;position:relative;}
+.s-free-single .arch-layer.al-client{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);}
+.s-free-single .arch-layer.al-api{background:rgba(228,242,34,.08);border:1px solid rgba(228,242,34,.3);}
+.s-free-single .arch-layer.al-service{background:rgba(39,166,68,.1);border:1px solid rgba(39,166,68,.3);}
+.s-free-single .arch-layer.al-data{background:rgba(2,184,204,.1);border:1px solid rgba(2,184,204,.3);}
+.s-free-single .arch-layer .al-label{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.12em;flex-shrink:0;}
+.s-free-single .arch-layer.al-client .al-label{color:#a5b4fc;}
+.s-free-single .arch-layer.al-api .al-label{color:var(--acid-lime);}
+.s-free-single .arch-layer.al-service .al-label{color:var(--pulse-green);}
+.s-free-single .arch-layer.al-data .al-label{color:var(--signal-teal);}
+.s-free-single .arch-layer .al-content{font-size:14px;color:var(--bone);font-weight:500;}
+.s-free-single .arch-layer .al-content span{font-size:12px;color:var(--fog);font-weight:400;margin-left:10px;}
+.s-free-single .arch-arrow{display:flex;justify-content:center;padding:4px 0;}
+.s-free-single .arch-arrow span{color:var(--smoke);font-size:18px;}
+
+/* ==================== T11 DUO (亮点) ==================== */
+.s-duo{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch;}
+.s-duo .duo-card{background:var(--obsidian);border:1px solid var(--graphite);border-radius:14px;padding:32px;display:flex;flex-direction:column;gap:16px;transition:all .3s;}
+.s-duo .duo-card:hover{border-color:var(--acid-lime);}
+.s-duo .duo-card .dc-tag{font-family:var(--font-mono);font-size:11px;color:var(--acid-lime);font-weight:600;letter-spacing:.1em;text-transform:uppercase;}
+.s-duo .duo-card .dc-title{font-size:22px;color:var(--paper);font-weight:600;line-height:1.2;}
+.s-duo .duo-card .dc-body{font-size:14px;color:var(--mist);line-height:1.6;margin-bottom:4px;}
+.s-duo .duo-card .dc-features{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;}
+.s-duo .duo-card .dc-features .f-chip{font-size:11px;color:var(--acid-lime);background:rgba(228,242,34,.08);border:1px solid rgba(228,242,34,.25);padding:4px 10px;border-radius:4px;font-family:var(--font-mono);}
+
+/* ==================== T04 GRID LINES (预期成果) ==================== */
+.s-lines{display:flex;flex-direction:column;justify-content:center;height:100%;}
+.s-lines .lines-header{margin-bottom:36px;}
+.s-lines .lines-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.s-lines .lines-card{background:var(--obsidian);border:1px solid var(--graphite);border-radius:14px;padding:32px;display:flex;flex-direction:column;transition:all .3s;position:relative;}
+.s-lines .lines-card:hover{border-color:var(--acid-lime);transform:translateY(-3px);}
+.s-lines .lines-card .lc-num{font-family:var(--font-mono);font-size:28px;color:var(--acid-lime);font-weight:600;opacity:.6;margin-bottom:16px;}
+.s-lines .lines-card .lc-icon{width:48px;height:48px;border-radius:12px;background:rgba(228,242,34,.08);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.s-lines .lines-card .lc-icon svg{width:24px;height:24px;stroke:var(--acid-lime);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.s-lines .lines-card .lc-title{font-size:18px;color:var(--bone);font-weight:600;margin-bottom:10px;}
+.s-lines .lines-card .lc-body{font-size:13px;color:var(--fog);line-height:1.6;}
+
+/* ==================== T08 CLOSING ==================== */
+.s-close{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.s-close .close-inner{text-align:center;max-width:800px;}
+.s-close .close-kicker{font-size:12px;color:var(--acid-lime);font-weight:500;letter-spacing:.25em;text-transform:uppercase;margin-bottom:32px;}
+.s-close .close-title{font-size:64px;font-weight:590;letter-spacing:-.025em;color:var(--paper);margin-bottom:24px;}
+.s-close .close-sub{font-size:20px;color:var(--fog);line-height:1.6;margin-bottom:48px;}
+.s-close .close-sign{display:flex;justify-content:center;gap:48px;}
+.s-close .close-sign .sign-item .sign-label{font-size:10px;color:var(--fog);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;}
+.s-close .close-sign .sign-item .sign-value{font-size:16px;color:var(--bone);font-weight:500;}
+.s-close .close-line{width:60px;height:2px;background:var(--acid-lime);margin:0 auto 36px;}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-aspect-ratio: 16/9){
+  .deck{transform:translate(-50%,-50%) scale(min(calc(100vw/1280),calc(100vh/720)));}
+}
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ==================== CHROME ==================== -->
+  <div class="chrome-top">
+    <div><span class="brand-dot"></span>MUSIC · RECOMMENDATION · 2026</div>
+    <div>OPENING DEFENSE · 开题答辩</div>
+  </div>
+  <div class="chrome-bottom">
+    <div>音乐资源推荐与歌单管理系统</div>
+    <div class="page-num"><em id="page-cur">01</em>/<span id="page-total">13</span></div>
+  </div>
+
+  <!-- ==================== SLIDE 1: COVER ==================== -->
+  <section class="slide s-cover-min active" data-index="0">
+    <div class="cover-main stagger">
+      <div class="cover-tag">UNDERGRADUATE THESIS · 2026</div>
+      <div class="cover-title">音乐资源推荐与歌单管理系统</div>
+      <div class="cover-subtitle">基于 Spring Boot 的混合推荐引擎与双端应用</div>
+      <div class="cover-meta">
+        <div class="meta-item">
+          <div class="meta-label">答辩人</div>
+          <div class="meta-value">钟 靖</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">学号</div>
+          <div class="meta-value">120230730</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">指导老师</div>
+          <div class="meta-value">—— 老师</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">学校</div>
+          <div class="meta-value">南昌应用技术师范学院</div>
+        </div>
+      </div>
+    </div>
+    <div class="cover-ornament"></div>
+  </section>
+
+  <!-- ==================== SLIDE 2: AGENDA ==================== -->
+  <section class="slide s-agenda" data-index="1">
+    <div class="agenda-wrap">
+      <div class="agenda-header stagger">
+        <div class="kicker">AGENDA</div>
+        <div class="h-1" style="margin-top:12px;">汇报提纲</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="agenda-items stagger">
+        <div class="agenda-item">
+          <div class="num">01</div>
+          <div class="text">
+            <div class="title">课题背景与研究意义</div>
+            <div class="desc">为什么做这个课题</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="num">02</div>
+          <div class="text">
+            <div class="title">国内外研究现状</div>
+            <div class="desc">推荐系统发展脉络</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="num">03</div>
+          <div class="text">
+            <div class="title">研究内容与目标</div>
+            <div class="desc">三路算法 + 动态混合</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="num">04</div>
+          <div class="text">
+            <div class="title">技术路线与方法</div>
+            <div class="desc">分层架构 + 双通道鉴权</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="num">05</div>
+          <div class="text">
+            <div class="title">系统实现亮点</div>
+            <div class="desc">双端应用 + 管理后台</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="num">06</div>
+          <div class="text">
+            <div class="title">可行性分析</div>
+            <div class="desc">技术 / 数据 / 时间</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="num">07</div>
+          <div class="text">
+            <div class="title">进度安排</div>
+            <div class="desc">16周六阶段</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="num">08</div>
+          <div class="text">
+            <div class="title">预期成果</div>
+            <div class="desc">系统 + 论文 + 评估</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: 课题背景 ==================== -->
+  <section class="slide s-split" data-index="2">
+    <div class="split-left stagger">
+      <div class="split-kicker">01 · BACKGROUND</div>
+      <div class="split-h">海量曲库下<br/>用户迷失在选择中</div>
+      <div class="split-body">数字音乐产业爆发式增长，曲库动辄上千万首。面对如此海量的资源，传统的排行榜、分类浏览、关键词搜索已无法满足用户个性化需求——<strong style="color:var(--paper);">"不知道自己想听什么"</strong>成为常态。</div>
+      <div class="split-body" style="margin-bottom:0;">推荐系统正是解决这一矛盾的核心技术，能够在没有明确查询的情况下，主动为用户推送可能感兴趣的内容。</div>
+    </div>
+    <div class="split-right stagger">
+      <div class="stat-card">
+        <div class="stat-num">5亿+</div>
+        <div class="stat-label">全球在线音乐订阅用户</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">1000w+</div>
+        <div class="stat-label">主流平台曲库规模（首）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">0%</div>
+        <div class="stat-label">传统浏览方式的个性化能力</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">24/7</div>
+        <div class="stat-label">推荐系统持续在线服务</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: 研究意义 ==================== -->
+  <section class="slide s-cards" data-index="3">
+    <div class="cards-wrap">
+      <div class="cards-header stagger">
+        <div class="kicker">01 · SIGNIFICANCE</div>
+        <div class="h-1" style="margin-top:12px;">研究意义</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="cards-grid stagger">
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+          </div>
+          <div class="val-title">理论意义</div>
+          <div class="val-body">深入探讨协同过滤与内容推荐的实现细节，提出加权融合的混合推荐策略，用冷启动场景对比实验验证混合策略相对单一算法的实际优势。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="val-title">实践意义</div>
+          <div class="val-body">构建覆盖用户认证、歌曲管理、歌单收藏、播放交互、推荐展示的完整链路。同时提供 Thymeleaf Web 端和微信小程序端，后端 REST API 双通道服务。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="val-title">工业价值</div>
+          <div class="val-body">内置推荐引擎管理后台，管理员可实时查看算法运行状态、用户分布和各算法单独推荐结果，便于调试和效果评估。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="val-title">工程完整</div>
+          <div class="val-body">区别于"只做算法原型"的常见毕设，本项目实现了完整的业务闭环，让推荐引擎在真实用户交互中发挥作用。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: 国内外研究现状 ==================== -->
+  <section class="slide s-refine" data-index="4">
+    <div class="refine-wrap">
+      <div class="refine-header stagger">
+        <div class="kicker">02 · STATE OF THE ART</div>
+        <div class="h-1" style="margin-top:12px;">国内外研究现状</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="refine-list stagger">
+        <div class="refine-item">
+          <div class="ri-num">①</div>
+          <div class="ri-content">
+            <div class="ri-title">协同过滤（Collaborative Filtering）</div>
+            <div class="ri-desc">最早广泛应用的推荐方法，分为 UserCF 与 ItemCF。Amazon 大规模应用 ItemCF 奠定其工业主流地位，但存在<strong style="color:var(--paper);">冷启动</strong>与<strong style="color:var(--paper);">数据稀疏</strong>两大硬伤。</div>
+          </div>
+        </div>
+        <div class="refine-item">
+          <div class="ri-num">②</div>
+          <div class="ri-content">
+            <div class="ri-title">内容推荐（Content-Based）</div>
+            <div class="ri-desc">独立于用户行为数据，不存在新物品冷启动问题，但推荐结果容易同质化，缺乏惊喜度。</div>
+          </div>
+        </div>
+        <div class="refine-item">
+          <div class="ri-num">③</div>
+          <div class="ri-content">
+            <div class="ri-title">混合推荐（Hybrid Recommendation）</div>
+            <div class="ri-desc">当前研究热点，通过加权融合、级联混合、特征组合等方式扬长避短。Spotify Discover Weekly 即是协同过滤 + 音频特征 + 文本分析的多信号融合产物。</div>
+          </div>
+        </div>
+        <div class="refine-item">
+          <div class="ri-num">⚠</div>
+          <div class="ri-content">
+            <div class="ri-title">现有研究不足</div>
+            <div class="ri-desc">学术论文多聚焦算法精度对比，<strong style="color:var(--coral-red);">较少关注工程完整性</strong>；毕设项目常简化为算法原型，缺少完整业务闭环。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6: 研究内容 ==================== -->
+  <section class="slide s-dense" data-index="5">
+    <div class="dense-wrap">
+      <div class="dense-header stagger">
+        <div class="kicker">03 · RESEARCH CONTENT</div>
+        <div class="h-1" style="margin-top:12px;">研究内容</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="dense-grid stagger">
+        <div class="dense-item">
+          <div class="di-num">ALGO · 01</div>
+          <div class="di-title">协同过滤</div>
+          <div class="di-body">UserCF + ItemCF 双模式。皮尔逊相关系数为主，Jaccard 相似度为辅的相似度融合策略。隐式反馈（点赞=2 / 播放=1）转换为偏好评分。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">ALGO · 02</div>
+          <div class="di-title">内容推荐</div>
+          <div class="di-body">从用户交互歌曲提取风格标签构建用户画像向量，计算候选歌曲与用户画像的余弦相似度。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">ALGO · 03</div>
+          <div class="di-title">混合推荐引擎</div>
+          <div class="di-body">四路加权融合（CF + CB + 热门 + 探索多样性）。<strong style="color:var(--acid-lime);">动态权重调整</strong>——冷启动、稀少、充足三阶段自适应。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">DATA</div>
+          <div class="di-title">数据模型</div>
+          <div class="di-body">五大核心表：User、Song、Playlist、PlaylistSong、UserSongInteraction。隐式行为驱动推荐。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">AUTH</div>
+          <div class="di-title">双通道鉴权</div>
+          <div class="di-body">Web 端 Spring Security 表单登录 + Session + CSRF；小程序端 JwtAuthFilter + Token 鉴权。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">FE</div>
+          <div class="di-title">双端前端</div>
+          <div class="di-body">Thymeleaf Web 端（Fragment 复用 + 自定义播放器）+ 微信小程序原生框架（WXML/WXSS）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7: 研究目标 ==================== -->
+  <section class="slide s-cards" data-index="6">
+    <div class="cards-wrap">
+      <div class="cards-header stagger">
+        <div class="kicker">03 · OBJECTIVES</div>
+        <div class="h-1" style="margin-top:12px;">研究目标</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="cards-grid stagger">
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="val-title">① 算法量化评估</div>
+          <div class="val-body">采用留出法（Hold-Out，20%留作测试集）计算 Precision@K、Recall@K、NDCG@K，验证混合策略优于单一算法。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="val-title">② 冷启动测试</div>
+          <div class="val-body">新用户冷启动场景下，专门测试热门推荐 + 随机打散兜底策略的有效性。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="val-title">③ 完整双端系统</div>
+          <div class="val-body">构建 Web 端 + 微信小程序端，后端 REST API 同时服务两端，实现真正的双端适配。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div class="val-title">④ 管理后台</div>
+          <div class="val-body">推荐引擎管理后台，支持实时监控、算法诊断、权重查看和一键评估。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="val-title">⑤ 工程优化</div>
+          <div class="val-body">N+1 查询修复（批量 IN 查询 + 内存分组）、Gzip 压缩、静态资源 7 天缓存、DOM 引用缓存。</div>
+        </div>
+        <div class="val-card">
+          <div class="val-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="val-title">⑥ 双通道鉴权</div>
+          <div class="val-body">Web Session + 小程序 JWT Token 双通道，保证不同客户端的安全访问。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8: 技术路线 ==================== -->
+  <section class="slide s-free-single" data-index="7">
+    <div class="free-wrap">
+      <div class="free-header stagger">
+        <div class="kicker">04 · TECHNICAL ROUTE</div>
+        <div class="h-1" style="margin-top:12px;">技术路线</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="arch-diagram stagger">
+        <div class="arch-layers">
+          <div class="arch-layer al-client">
+            <div class="al-label">CLIENT</div>
+            <div class="al-content">双端前端 <span>Thymeleaf Web + 微信小程序原生</span></div>
+          </div>
+          <div class="arch-arrow"><span>▼</span></div>
+          <div class="arch-layer al-api">
+            <div class="al-label">API</div>
+            <div class="al-content">REST API / 页面渲染 <span>SecurityConfig / JwtAuthFilter / CSRF + CORS</span></div>
+          </div>
+          <div class="arch-arrow"><span>▼</span></div>
+          <div class="arch-layer al-service">
+            <div class="al-label">SERVICE</div>
+            <div class="al-content">业务 + 推荐引擎 <span>协同过滤 / 内容推荐 / 混合推荐 / 热门 + 探索</span></div>
+          </div>
+          <div class="arch-arrow"><span>▼</span></div>
+          <div class="arch-layer al-data">
+            <div class="al-label">DATA</div>
+            <div class="al-content">持久层 <span>Spring Data JPA + MySQL 8.0 / Caffeine 本地缓存</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 9: 系统实现亮点 ==================== -->
+  <section class="slide s-duo" data-index="8">
+    <div class="duo-card stagger">
+      <div class="dc-tag">FEATURE · 01</div>
+      <div class="dc-title">双端架构，一套后端</div>
+      <div class="dc-body">后端 REST API 同时服务于 Thymeleaf 服务端渲染 Web 端和微信小程序原生移动端，实现真正的<strong style="color:var(--paper);">双端适配</strong>，避免重复开发。</div>
+      <div class="dc-body">Web 端集成自定义 HTML5 Audio 播放器（播放/暂停、进度条、循环模式、队列管理）；小程序端封装 utils/request.js 统一 API 调用。</div>
+      <div class="dc-features">
+        <span class="f-chip">Thymeleaf Fragment</span>
+        <span class="f-chip">Web Music Player</span>
+        <span class="f-chip">WXML/WXSS</span>
+        <span class="f-chip">REST API</span>
+      </div>
+    </div>
+    <div class="duo-card stagger">
+      <div class="dc-tag">FEATURE · 02</div>
+      <div class="dc-title">混合推荐引擎<br/>动态权重自调节</div>
+      <div class="dc-body">根据用户交互数据量动态调整四路推荐策略权重：</div>
+      <div class="dc-body">• <strong style="color:var(--signal-teal);">冷启动</strong>：热门 50% + 随机 50%<br/>• <strong style="color:var(--signal-teal);">稀少 (≤5条)</strong>：内容 50% + CF 20%<br/>• <strong style="color:var(--signal-teal);">充足 (>5条)</strong>：CF 50% + 内容 20%</div>
+      <div class="dc-features">
+        <span class="f-chip">UserCF / ItemCF</span>
+        <span class="f-chip">Pearson + Jaccard</span>
+        <span class="f-chip">Cosine Sim</span>
+        <span class="f-chip">Dynamic Weight</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 10: 可行性分析 ==================== -->
+  <section class="slide s-refine" data-index="9">
+    <div class="refine-wrap">
+      <div class="refine-header stagger">
+        <div class="kicker">06 · FEASIBILITY</div>
+        <div class="h-1" style="margin-top:12px;">可行性分析</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="refine-list stagger">
+        <div class="refine-item">
+          <div class="ri-num">①</div>
+          <div class="ri-content">
+            <div class="ri-title">技术可行性 ✅</div>
+            <div class="ri-desc">Spring Boot / Spring Data JPA / Thymeleaf / Spring Security / Kaptcha 均为成熟开源组件（Apache 2.0）。三种推荐算法数学原理清晰（向量相似度计算），实现难度适中。项目骨架已搭建完成。</div>
+          </div>
+        </div>
+        <div class="refine-item">
+          <div class="ri-num">②</div>
+          <div class="ri-content">
+            <div class="ri-title">数据可行性 ✅</div>
+            <div class="ri-desc">Python 脚本生成模拟数据集：<strong style="color:var(--acid-lime);">555 首歌曲 / 130 个用户 / 7393 条交互记录</strong>，涵盖 12 种音乐风格。留出法（20%）划分训练/测试集，确保评估客观。</div>
+          </div>
+        </div>
+        <div class="refine-item">
+          <div class="ri-num">③</div>
+          <div class="ri-content">
+            <div class="ri-title">时间可行性 ✅</div>
+            <div class="ri-desc">核心功能已全部实现。剩余工作：系统测试 → 推荐算法效果评估 → 毕业论文撰写 → 答辩准备。按 16 周周期，时间安排可控。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 11: 进度安排 ==================== -->
+  <section class="slide s-dense" data-index="10">
+    <div class="dense-wrap">
+      <div class="dense-header stagger">
+        <div class="kicker">07 · TIMELINE</div>
+        <div class="h-1" style="margin-top:12px;">进度安排</div>
+        <div class="acid-line" style="margin-top:16px;"></div>
+      </div>
+      <div class="dense-grid stagger">
+        <div class="dense-item">
+          <div class="di-num">WEEK 01 - 03</div>
+          <div class="di-title">文献调研与开题</div>
+          <div class="di-body">查阅推荐系统学术文献，调研主流音乐平台推荐机制，确定技术选型，完成开题报告。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">WEEK 04 - 06</div>
+          <div class="di-title">骨架搭建与基础功能</div>
+          <div class="di-body">搭建 Spring Boot 项目，设计五大核心表，实现双通道鉴权，完成验证码与歌曲基础管理。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">WEEK 07 - 09</div>
+          <div class="di-title">推荐引擎核心实现</div>
+          <div class="di-body">依次实现协同过滤（皮尔逊 + Jaccard）、内容推荐和混合推荐，完成 N+1 查询修复。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">WEEK 10 - 11</div>
+          <div class="di-title">业务完善与双端开发</div>
+          <div class="di-body">歌单系统、搜索、推荐管理后台；Thymeleaf Web 端模板 + REST API + 微信小程序前端。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">WEEK 12 - 13</div>
+          <div class="di-title">测试与评估</div>
+          <div class="di-body">推荐质量离线评估（留出法 + Precision/Recall/NDCG），40+ 端点自动化回归测试，性能测试。</div>
+        </div>
+        <div class="dense-item">
+          <div class="di-num">WEEK 14 - 16</div>
+          <div class="di-title">论文撰写与答辩</div>
+          <div class="di-body">按学校格式完成毕业论文，制作答辩 PPT，准备系统演示。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 12: 预期成果 ==================== -->
+  <section class="slide s-lines" data-index="11">
+    <div class="lines-header stagger">
+      <div class="kicker">EXPECTED OUTPUTS</div>
+      <div class="h-1" style="margin-top:12px;">预期成果</div>
+      <div class="acid-line" style="margin-top:16px;"></div>
+    </div>
+    <div class="lines-grid stagger">
+      <div class="lines-card">
+        <div class="lc-num">01</div>
+        <div class="lc-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="lc-title">完整音乐推荐系统</div>
+        <div class="lc-body">包含 Thymeleaf Web 端和微信小程序端的双端应用，后端 Spring Boot REST API 同时服务两端。内置混合推荐引擎与管理后台。</div>
+      </div>
+      <div class="lines-card">
+        <div class="lc-num">02</div>
+        <div class="lc-icon">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="lc-title">毕业论文（≥10000 字）</div>
+        <div class="lc-body">包含绪论、相关技术、系统设计、推荐引擎实现、实验评估、总结展望等完整章节，符合南昌应用技术师范学院格式规范。</div>
+      </div>
+      <div class="lines-card">
+        <div class="lc-num">03</div>
+        <div class="lc-icon">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div class="lc-title">推荐效果评估报告</div>
+        <div class="lc-body">基于留出法的离线评估，计算 Precision@K、Recall@K、NDCG@K 三个标准指标，对比三种算法与混合策略的推荐质量。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 13: CLOSE ==================== -->
+  <section class="slide s-close" data-index="12">
+    <div class="close-inner stagger">
+      <div class="close-kicker">THANK YOU</div>
+      <div class="close-title">恳请各位老师<br/>批评指正</div>
+      <div class="close-line"></div>
+      <div class="close-sub">欢迎提问 · Q &amp; A</div>
+      <div class="close-sign">
+        <div class="sign-item">
+          <div class="sign-label">答辩人</div>
+          <div class="sign-value">钟 靖</div>
+        </div>
+        <div class="sign-item">
+          <div class="sign-label">学号</div>
+          <div class="sign-value">120230730</div>
+        </div>
+        <div class="sign-item">
+          <div class="sign-label">指导老师</div>
+          <div class="sign-value">—— 老师</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NAV DOTS ==================== -->
+  <div class="nav-dots" id="nav-dots"></div>
+</div>
+
+<script>
+/* ==================== SCALE ==================== */
+const deck = document.getElementById('deck');
+const curEl = document.getElementById('page-cur');
+const totalEl = document.getElementById('page-total');
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+totalEl.textContent = String(total).padStart(2,'0');
+
+function fit(){
+  const s = Math.min(window.innerWidth/1280, window.innerHeight/720);
+  deck.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+fit();
+window.addEventListener('resize', fit);
+
+/* ==================== NAV ==================== */
+let idx = 0;
+
+// Build dots
+const dotsContainer = document.getElementById('nav-dots');
+slides.forEach((_,i)=>{
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = ()=>go(i);
+  dotsContainer.appendChild(d);
+});
+const dots = dotsContainer.querySelectorAll('.dot');
+
+function go(n){
+  idx = (n+total)%total;
+  slides.forEach((s,i)=>s.classList.toggle('active', i===idx));
+  dots.forEach((d,i)=>d.classList.toggle('active', i===idx));
+  curEl.textContent = String(idx+1).padStart(2,'0');
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '||e.key==='PageDown') go(idx+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp') go(idx-1);
+});
+
+// Wheel
+let wheelLock = false;
+document.addEventListener('wheel', e=>{
+  if(wheelLock) return;
+  wheelLock = true;
+  setTimeout(()=>wheelLock=false, 700);
+  if(e.deltaY>30) go(idx+1);
+  else if(e.deltaY<-30) go(idx-1);
+},{passive:true});
+
+// Touch
+let ty=null;
+document.addEventListener('touchstart', e=>{ty=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend', e=>{
+  if(ty===null) return;
+  const dy = e.changedTouches[0].clientY - ty;
+  if(Math.abs(dy)>50){ dy<0?go(idx+1):go(idx-1); }
+  ty=null;
+},{passive:true});
+</script>
+
+</body>
+</html>

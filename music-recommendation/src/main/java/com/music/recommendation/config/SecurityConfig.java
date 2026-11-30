@@ -3,6 +3,7 @@ package com.music.recommendation.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,15 +26,30 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** CORS 跨域配置：允许小程序开发工具、H5、本地前端 */
+    /**
+     * CORS 跨域配置 —— 白名单模式
+     *
+     * 允许的来源（仅毕设演示/开发环境，生产应移除 localhost 条目）：
+     *   http://localhost:8080      —— Web 端 Thymeleaf 同域（实际不走 CORS，但显式列出）
+     *   http://localhost:*          —— 本地前端开发工具可能用任意端口（5173/3000 等）
+     *   https://servicewechat.com   —— 微信小程序真机调试时的 WebView 域名
+     *
+     * 注意：allowCredentials=true 时不能用 "*"，必须返回具体 Origin。
+     * 微信小程序原生请求（wx.request）不带 Origin 头，不受 CORS 限制。
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedOriginPatterns(List.of(
+                "http://localhost:8080",
+                "http://localhost:[*]",
+                "https://servicewechat.com"
+        ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
+        config.addExposedHeader("Vary");
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
@@ -96,10 +112,18 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
-                                "/captcha",
-                                "/song/**",
-                                "/genre/**"
+                                "/audio/**",
+                                "/favicon.svg",
+                                "/captcha"
                         ).permitAll()
+                        // 🟢 Bug #2 + #4 修复：公开页面（GET）放行，写操作（POST/PUT/DELETE）需认证
+                        //   /playlist/{id} 歌单详情页公开，/playlist/mine /playlist/create 等页面
+                        //   虽然 GET 放行，但 Controller 内部会检查登录状态并重定向
+                        .requestMatchers(HttpMethod.GET, "/song/**", "/genre/**", "/user/**",
+                                "/playlist/**", "/ranking", "/recommend/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/song/api/**", "/playlist/api/**", "/profile/api/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/song/api/**", "/playlist/api/**", "/profile/api/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/song/api/**", "/playlist/api/**", "/profile/api/**").authenticated()
                         // 其他所有请求需要认证
                         .anyRequest().authenticated()
                 )
@@ -132,10 +156,37 @@ public class SecurityConfig {
                         .tokenValiditySeconds(7 * 24 * 60 * 60) // 7天
                 )
 
-                // 异常处理：无权限访问 /admin 时跳转到首页
+                // 异常处理：API 路径返回 401 JSON，页面路径返回 302 重定向
                 .exceptionHandling(ex -> ex
+                        // 未认证：区分 API 路径和页面路径
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            String uri = request.getRequestURI();
+                            boolean isApi = uri.startsWith("/api/") || uri.startsWith("/song/api/")
+                                    || uri.startsWith("/playlist/api/") || uri.startsWith("/profile/api/");
+                            if (isApi) {
+                                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                                response.setContentType("application/json;charset=UTF-8");
+                                response.getWriter().write(
+                                        "{\"code\":401,\"msg\":\"请先登录\",\"data\":null,\"timestamp\":"
+                                                + System.currentTimeMillis() + "}");
+                            } else {
+                                response.sendRedirect("/login");
+                            }
+                        })
+                        // 无权限（已登录但角色不够）：API 返回 403 JSON，页面重定向首页
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
-                            response.sendRedirect("/index?accessDenied=true");
+                            String uri = request.getRequestURI();
+                            boolean isApi = uri.startsWith("/api/") || uri.startsWith("/song/api/")
+                                    || uri.startsWith("/playlist/api/") || uri.startsWith("/profile/api/");
+                            if (isApi) {
+                                response.setStatus(HttpStatus.FORBIDDEN.value());
+                                response.setContentType("application/json;charset=UTF-8");
+                                response.getWriter().write(
+                                        "{\"code\":403,\"msg\":\"无权限访问\",\"data\":null,\"timestamp\":"
+                                                + System.currentTimeMillis() + "}");
+                            } else {
+                                response.sendRedirect("/index?accessDenied=true");
+                            }
                         })
                 );
 

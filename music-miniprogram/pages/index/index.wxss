@@ -79,6 +79,24 @@
   white-space: nowrap;
 }
 
+.rec-source {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4rpx 12rpx;
+  margin: 8rpx 0 2rpx;
+  border-radius: 999rpx;
+  background: rgba(167, 139, 250, 0.08);
+  border: 2rpx solid rgba(167, 139, 250, 0.18);
+  color: #C4B5FD;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .rank {
   width: 50rpx;
   font-size: 32rpx;

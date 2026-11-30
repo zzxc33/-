@@ -1,0 +1,46 @@
+@startuml sequence_diagram
+' 核心流程时序图：把歌曲添加进歌单
+' 入口 POST /playlist/api/addSong（playlistId, songId）
+' 依据真实代码 PlaylistController / PlaylistServiceImpl / PlaylistSongRepository
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam defaultFontSize 20
+
+actor "浏览器/前端" as FE
+participant "SecurityConfig\n(Spring Security 过滤器链)" as SEC
+participant "PlaylistController" as PC
+participant "PlaylistServiceImpl" as PS
+participant "PlaylistSongRepository" as PSR
+database "MySQL\nplaylist_songs 表" as DB
+
+FE -> SEC : POST /playlist/api/addSong\n(携带 Session Cookie / csrf 已放行)
+activate SEC
+note over SEC : ① 功能权限\n未登录 → 302 /login 或 401
+SEC -> PC : 放行到 Controller
+deactivate SEC
+
+activate PC
+note over PC : ② 数据范围权限\nisPlaylistOwner() 归属校验\n不匹配 → "无权操作此歌单"
+PC -> PS : addSongToPlaylist(playlistId, songId)
+activate PS
+note over PS : ③ 事务边界\n@Transactional
+PS -> PSR : existsByPlaylistIdAndSongId\n(playlistId, songId)
+activate PSR
+PSR --> PS : false（歌单中还没有这首歌）
+deactivate PSR
+PS -> PSR : countByPlaylistId(playlistId)\n得到 sortOrder
+activate PSR
+PSR --> PS : N
+deactivate PSR
+PS -> PSR : save(PlaylistSong)\n→ INSERT INTO playlist_songs\n(playlist_id, song_id, sort_order)
+activate PSR
+PSR -> DB : 执行 INSERT\n（唯一索引 uk_playlist_song\n防重复插入）
+DB --> PSR : 成功
+deactivate PSR
+PS --> PC : true
+deactivate PS
+PC --> FE : {"success":true,\n"message":"已添加到歌单"}
+deactivate PC
+
+@enduml

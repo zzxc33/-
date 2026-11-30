@@ -1,0 +1,196 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(pageTitle='用户主页 - 智能音乐推荐')}"></head>
+<style>
+    /* 公开用户主页 - 复用 profile 风格 */
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 36px;
+        background: linear-gradient(160deg, rgba(245, 158, 11, 0.1), rgba(167, 139, 250, 0.05));
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 22px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+    .profile-header::before {
+        content: '♪♫♩';
+        position: absolute;
+        right: 40px;
+        top: 20px;
+        font-size: 140px;
+        color: #A78BFA;
+        opacity: 0.04;
+        letter-spacing: 20px;
+    }
+    .profile-avatar-large {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #F59E0B, #F97316, #A78BFA);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        flex-shrink: 0;
+        z-index: 1;
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        overflow: hidden;
+    }
+    .profile-avatar-large img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-info h2 {
+        font-family: 'Outfit', 'Noto Sans SC', -apple-system, sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 4px;
+    }
+    .profile-info .username {
+        font-size: 13px;
+        color: rgba(255,255,255,0.4);
+        margin-bottom: 12px;
+    }
+    .profile-info .user-bio {
+        font-size: 14px;
+        color: rgba(255,255,255,0.55);
+        max-width: 480px;
+    }
+    .profile-badges {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+    }
+    .profile-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+    .badge-gold { background: rgba(245, 158, 11, 0.15); color: #FCD34D; }
+    .badge-cf { background: rgba(167, 139, 250, 0.15); color: #C4B5FD; }
+    .badge-music { background: rgba(236, 72, 153, 0.15); color: #f472b6; }
+    .badge-date { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.45); }
+
+    /* 评论列表（复用 song-detail 结构） */
+    .comment-list .comment-item {
+        display: flex;
+        gap: 12px;
+        padding: 16px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .comment-list .comment-item:last-child { border-bottom: none; }
+    .comment-item .comment-content { flex: 1; min-width: 0; }
+    .comment-item .comment-meta {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 6px;
+        gap: 8px;
+    }
+    .comment-item .comment-meta > span {
+        font-size: 12px; color: rgba(255,255,255,0.45);
+    }
+    .comment-user {
+        color: #F59E0B;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .comment-user:hover { color: #FCD34D; }
+    .comment-text {
+        font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.6;
+        margin-bottom: 8px;
+    }
+    .comment-actions .like-only { font-size: 12px; color: rgba(255,255,255,0.45); }
+    .comment-empty { color: rgba(255,255,255,0.35); }
+</style>
+<body>
+    <aside th:replace="~{fragments/sidebar :: sidebar(active='profile')}"></aside>
+    <div class="main-content">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+        <div class="page-content">
+            <h1 class="page-title">👤 用户主页</h1>
+            <p class="page-subtitle">了解这位音乐同好的足迹与分享</p>
+
+            <!-- 用户资料头部 -->
+            <div class="profile-header">
+                <div class="profile-avatar-large">
+                    <img th:if="${user.avatarUrl != null and not user.avatarUrl.isEmpty()}"
+                         th:src="${user.avatarUrl}" alt="头像"
+                         onerror="this.style.display='none';">
+                    <span th:if="${user.avatarUrl == null or user.avatarUrl.isEmpty()}"
+                          th:text="${#strings.substring(displayName != null ? displayName : 'U', 0, 1)}">U</span>
+                </div>
+                <div class="profile-info">
+                    <h2 th:text="${displayName}">用户名</h2>
+                    <div class="username" th:text="'@' + ${user.username}">@username</div>
+                    <div class="user-bio" th:if="${user.favoriteGenre != null and not user.favoriteGenre.isEmpty()}">
+                        🎧 最爱的音乐风格：<span style="color:#a78bfa;font-weight:500;" th:text="${user.favoriteGenre}">流行</span>
+                    </div>
+                    <div class="profile-badges">
+                        <span class="profile-badge badge-date">📅 <span th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd')}">2024-01-01</span> 加入</span>
+                        <span class="profile-badge badge-music">🎵 音乐爱好者</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 公开统计卡 -->
+            <div class="stat-row">
+                <div class="stat-card">
+                    <div class="stat-icon">🎧</div>
+                    <div class="stat-value" th:text="${totalPlayed}">0</div>
+                    <div class="stat-label">已播放歌曲</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">❤️</div>
+                    <div class="stat-value" th:text="${totalLiked}">0</div>
+                    <div class="stat-label">喜欢的音乐</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-value" th:text="${playlistCount}">0</div>
+                    <div class="stat-label">创建的歌单</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-value" th:text="${commentCount}">0</div>
+                    <div class="stat-label">发表的评论</div>
+                </div>
+            </div>
+
+            <!-- 最近评论 -->
+            <div class="section-block">
+                <h3>💬 最近评论 <span style="font-size:12px;color:rgba(255,255,255,0.35);font-weight:400;margin-left:6px;">(<span th:text="${commentCount}">0</span> 条)</span></h3>
+                <div class="comment-list">
+                    <div th:if="${userComments != null and not #lists.isEmpty(userComments)}"
+                         th:each="uc : ${userComments}" class="comment-item">
+                        <div class="comment-content">
+                            <div class="comment-meta">
+                                <a class="comment-user" th:href="@{'/song/' + ${uc.songId}}"
+                                   th:text="${uc.songTitle} ?: '歌曲'">歌曲名</a>
+                                <span th:text="${uc.songArtist}">歌手</span>
+                                <span class="comment-time" th:text="${uc.createdAt}">2024-01-01</span>
+                            </div>
+                            <div class="comment-text" th:text="${uc.content}">评论内容</div>
+                            <div class="comment-actions">
+                                <span class="like-only">👍 <span th:text="${uc.likeCount}">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${userComments == null or #lists.isEmpty(userComments)}">
+                        <div class="comment-empty" style="text-align:center;color:rgba(255,255,255,0.3);padding:24px 0;font-size:14px;">
+                            💬 这位用户还没有发表过评论
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 增强版播放器 -->
+    <div th:replace="~{fragments/player :: player}"></div>
+    <div th:replace="~{fragments/queue-panel :: queue-panel}"></div>
+    <div th:replace="~{fragments/shortcuts :: shortcuts}"></div>
+    <script th:replace="~{fragments/scripts :: scripts}"></script>
+</body>
+</html>

@@ -2,9 +2,11 @@ package com.music.recommendation.repository;
 
 import com.music.recommendation.entity.UserSongInteraction;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -70,4 +72,16 @@ public interface UserSongInteractionRepository extends JpaRepository<UserSongInt
     @Query("SELECT MAX(GREATEST(COALESCE(u.lastPlayedAt, u.createdAt), COALESCE(u.likedAt, u.createdAt))) " +
            "FROM UserSongInteraction u WHERE u.userId = :userId")
     Optional<java.time.LocalDateTime> findLastInteractionTime(@Param("userId") Long userId);
+
+    /**
+     * 原子递增用户-歌曲交互的播放计数，同时更新 last_played_at
+     * 解决多用户并发播放同一首歌时的丢更新问题
+     */
+    @Modifying(clearAutomatically = true)
+    @Query(value = "UPDATE user_song_interactions " +
+                   "SET play_count = play_count + 1, last_played_at = :now " +
+                   "WHERE user_id = :userId AND song_id = :songId", nativeQuery = true)
+    int incrementPlayCountAndTime(@Param("userId") Long userId,
+                                  @Param("songId") Long songId,
+                                  @Param("now") LocalDateTime now);
 }

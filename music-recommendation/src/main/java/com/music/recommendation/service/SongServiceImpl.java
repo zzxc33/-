@@ -11,11 +11,14 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -104,8 +107,8 @@ public class SongServiceImpl implements SongService {
     }
 
     /** 记录用户播放歌曲
-     * 优化：播放次数是高频递增，容忍短暂缓存不一致，
-     * 只清除当前歌曲和热门排行相关缓存，不清除整个 songs 缓存池
+     * 原子化改造：直接在 SQL 层 play_count = play_count + 1，避免 read-modify-write 竞态丢失
+     * 2026-10-26: 修复并发播放丢更新 bug
      */
     @Override
     @Transactional
@@ -115,27 +118,32 @@ public class SongServiceImpl implements SongService {
         @CacheEvict(cacheNames = "recommendations", allEntries = true)
     })
     public void recordPlay(Long userId, Long songId) {
-        songRepository.findById(songId).ifPresent(song -> {
-            long cur = song.getPlayCount() != null ? song.getPlayCount() : 0L;
-            song.setPlayCount(cur + 1);
-            songRepository.save(song);
-        });
+        // 先检查歌曲是否存在（Bug #5 修复：不存在返回 404 而非 500）
+        if (!songRepository.existsById(songId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "歌曲不存在");
+        }
+        // 歌曲表：原子 +1，不管存不存在都尝试（不存在返回 0 行受影响，但不报错）
+        songRepository.incrementPlayCount(songId);
 
         if (userId > 0) {
-            UserSongInteraction interaction = interactionRepository
-                    .findByUserIdAndSongId(userId, songId)
-                    .orElse(new UserSongInteraction());
-            interaction.setUserId(userId);
-            interaction.setSongId(songId);
-            int ic = interaction.getPlayCount() != null ? interaction.getPlayCount() : 0;
-            interaction.setPlayCount(ic + 1);
-            interaction.setLastPlayedAt(LocalDateTime.now());
-            interactionRepository.save(interaction);
+            LocalDateTime now = LocalDateTime.now();
+            // 用户交互表：先尝试原子增量 UPDATE
+            int updated = interactionRepository.incrementPlayCountAndTime(userId, songId, now);
+            if (updated == 0) {
+                // 首次交互，INSERT 新记录
+                UserSongInteraction interaction = new UserSongInteraction();
+                interaction.setUserId(userId);
+                interaction.setSongId(songId);
+                interaction.setPlayCount(1);
+                interaction.setLastPlayedAt(now);
+                interactionRepository.save(interaction);
+            }
         }
     }
 
     /** 切换用户点赞歌曲
-     * 优化：定向清除当前歌曲 + 热门排行，避免清除整个 songs 缓存池
+     * 原子化改造：like_count 用 SQL CASE WHEN 原子 ±1，避免竞态
+     * 2026-10-26: 修复并发点赞丢更新 bug
      */
     @Override
     @Transactional
@@ -145,24 +153,24 @@ public class SongServiceImpl implements SongService {
         @CacheEvict(cacheNames = "recommendations", allEntries = true)
     })
     public void recordLike(Long userId, Long songId) {
+        // Bug #5 修复：不存在的歌曲返回 404 而非 500
+        if (!songRepository.existsById(songId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "歌曲不存在");
+        }
         if (userId <= 0) return;
 
+        // 1. 先查用户之前是否已点赞（这是决定 delta = +1 还是 -1 的依据）
         UserSongInteraction interaction = interactionRepository
                 .findByUserIdAndSongId(userId, songId)
                 .orElse(new UserSongInteraction());
 
         boolean wasLiked = Boolean.TRUE.equals(interaction.getIsLiked());
+        int delta = wasLiked ? -1 : +1;
 
-        songRepository.findById(songId).ifPresent(song -> {
-            long lc = song.getLikeCount() != null ? song.getLikeCount() : 0L;
-            if (wasLiked) {
-                song.setLikeCount(Math.max(0L, lc - 1));
-            } else {
-                song.setLikeCount(lc + 1);
-            }
-            songRepository.save(song);
-        });
+        // 2. 歌曲表：原子 ±1
+        songRepository.incrementLikeCount(songId, delta);
 
+        // 3. 更新/创建用户交互记录的 is_liked 字段（不是 play_count，那个保持旧的 read-modify 没问题）
         interaction.setUserId(userId);
         interaction.setSongId(songId);
         interaction.setIsLiked(!wasLiked);
@@ -180,7 +188,9 @@ public class SongServiceImpl implements SongService {
     public List<Song> getRelatedSongs(Long songId, int limit) {
         Song currentSong = songRepository.findById(songId).orElse(null);
         if (currentSong == null) {
-            return songRepository.findAllByOrderByLikeCountDesc(PageRequest.of(0, limit));
+            List<Song> hotFallback = songRepository.findAllByOrderByLikeCountDesc(PageRequest.of(0, limit));
+            hotFallback.forEach(s -> s.setReason("热门推荐"));
+            return hotFallback;
         }
 
         String genre = currentSong.getGenre();
@@ -192,7 +202,9 @@ public class SongServiceImpl implements SongService {
                 .filter(s -> !s.getId().equals(songId))
                 .collect(Collectors.toList());
             Collections.shuffle(sameGenre, new Random());
-            results.addAll(sameGenre.subList(0, Math.min(limit, sameGenre.size())));
+            List<Song> picked = sameGenre.subList(0, Math.min(limit, sameGenre.size()));
+            picked.forEach(s -> s.setReason("同流派推荐"));
+            results.addAll(picked);
         }
 
         if (results.size() < limit) {
@@ -205,6 +217,7 @@ public class SongServiceImpl implements SongService {
                 if (!existingIds.contains(s.getId())) {
                     results.add(s);
                     existingIds.add(s.getId());
+                    s.setReason("热门推荐");
                 }
                 if (results.size() >= limit) break;
             }
@@ -326,11 +339,11 @@ public class SongServiceImpl implements SongService {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
     }
 
-    /** 最近播放列表（按 lastPlayedAt 倒序） */
+    /** 最近播放列表（按 lastPlayedAt 倒序，附带最近播放时间） */
     @Override
     public List<Song> getUserRecentPlays(Long userId, int limit) {
         if (userId == null || userId <= 0) return Collections.emptyList();
-        int safe = Math.min(Math.max(limit, 1), 20);
+        int safe = Math.min(Math.max(limit, 1), 50);
         List<UserSongInteraction> interactions = interactionRepository.findByUserId(userId);
         if (interactions.isEmpty()) return Collections.emptyList();
         // 按 lastPlayedAt 倒序，取有播放記錄的
@@ -340,7 +353,19 @@ public class SongServiceImpl implements SongService {
                 .limit(safe)
                 .collect(Collectors.toList());
         List<Long> songIds = played.stream().map(UserSongInteraction::getSongId).collect(Collectors.toList());
-        return songRepository.findAllById(songIds);
+        Map<Long, UserSongInteraction> playedById = played.stream()
+                .collect(Collectors.toMap(UserSongInteraction::getSongId, it -> it));
+        List<Song> songs = new ArrayList<>(songRepository.findAllById(songIds));
+        // 保持按最近播放时间倒序（findAllById 不保证顺序）
+        songs.sort(Comparator.comparingInt(s -> songIds.indexOf(s.getId())));
+        // 附带最近播放时间
+        for (Song s : songs) {
+            UserSongInteraction it = playedById.get(s.getId());
+            if (it != null && it.getLastPlayedAt() != null) {
+                s.setLastPlayedAt(it.getLastPlayedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+            }
+        }
+        return songs;
     }
 
     /** 7天播放熱力圖數據（ECharts calendar heatmap 格式：[dayOffset, hour, count]） */

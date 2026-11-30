@@ -1,11 +1,11 @@
 package com.music.recommendation.controller;
 
+import com.music.recommendation.common.SecurityUtils;
 import com.music.recommendation.entity.Playlist;
 import com.music.recommendation.entity.Song;
 import com.music.recommendation.entity.User;
 import com.music.recommendation.repository.UserRepository;
 import com.music.recommendation.service.PlaylistService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -28,17 +28,17 @@ public class PlaylistController {
 
     /** 我的歌单页 */
     @GetMapping("/mine")
-    public String myPlaylists(@AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser,
-                              Model model) {
-        User user = userRepository.findByUsername(currentUser.getUsername()).orElse(null);
-        if (user != null) {
-            List<Playlist> playlists = playlistService.getUserPlaylists(user.getId());
-            model.addAttribute("playlists", playlists);
+    public String myPlaylists(Model model) {
+        User user = SecurityUtils.getCurrentUser();
+        if (user == null) {
+            return "redirect:/login";
         }
+        List<Playlist> playlists = playlistService.getUserPlaylists(user.getId());
+        model.addAttribute("playlists", playlists);
         return "my-playlists";
     }
 
-    /** 歌单详情页 */
+    /** 歌单详情页（公开，未登录也能看） */
     @GetMapping("/{id}")
     public String playlistDetail(@PathVariable Long id, Model model) {
         playlistService.getPlaylistById(id).ifPresent(playlist -> {
@@ -59,10 +59,9 @@ public class PlaylistController {
     @PostMapping("/api/create")
     @ResponseBody
     public Map<String, Object> apiCreate(@RequestParam String name,
-                                         @RequestParam(required = false) String description,
-                                         @AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser) {
+                                         @RequestParam(required = false) String description) {
         Map<String, Object> result = new HashMap<>();
-        User user = userRepository.findByUsername(currentUser.getUsername()).orElse(null);
+        User user = SecurityUtils.getCurrentUser();
         if (user == null) {
             result.put("success", false);
             result.put("message", "用户未登录");
@@ -78,10 +77,10 @@ public class PlaylistController {
     @PostMapping("/api/addSong")
     @ResponseBody
     public Map<String, Object> apiAddSong(@RequestParam Long playlistId,
-                                          @RequestParam Long songId,
-                                          @AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser) {
+                                          @RequestParam Long songId) {
         Map<String, Object> result = new HashMap<>();
-        if (!isPlaylistOwner(playlistId, currentUser)) {
+        User user = SecurityUtils.getCurrentUser();
+        if (!isPlaylistOwner(playlistId, user)) {
             result.put("success", false);
             result.put("message", "无权操作此歌单");
             return result;
@@ -96,10 +95,10 @@ public class PlaylistController {
     @PostMapping("/api/removeSong")
     @ResponseBody
     public Map<String, Object> apiRemoveSong(@RequestParam Long playlistId,
-                                             @RequestParam Long songId,
-                                             @AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser) {
+                                             @RequestParam Long songId) {
         Map<String, Object> result = new HashMap<>();
-        if (!isPlaylistOwner(playlistId, currentUser)) {
+        User user = SecurityUtils.getCurrentUser();
+        if (!isPlaylistOwner(playlistId, user)) {
             result.put("success", false);
             result.put("message", "无权操作此歌单");
             return result;
@@ -112,10 +111,10 @@ public class PlaylistController {
     /** API：删除歌单 */
     @PostMapping("/api/delete")
     @ResponseBody
-    public Map<String, Object> apiDelete(@RequestParam Long id,
-                                         @AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser) {
+    public Map<String, Object> apiDelete(@RequestParam Long id) {
         Map<String, Object> result = new HashMap<>();
-        if (!isPlaylistOwner(id, currentUser)) {
+        User user = SecurityUtils.getCurrentUser();
+        if (!isPlaylistOwner(id, user)) {
             result.put("success", false);
             result.put("message", "无权操作此歌单");
             return result;
@@ -126,9 +125,7 @@ public class PlaylistController {
     }
 
     /** 校验当前登录用户是否为歌单所有者 */
-    private boolean isPlaylistOwner(Long playlistId, org.springframework.security.core.userdetails.User currentUser) {
-        if (currentUser == null) return false;
-        User user = userRepository.findByUsername(currentUser.getUsername()).orElse(null);
+    private boolean isPlaylistOwner(Long playlistId, User user) {
         if (user == null) return false;
         return playlistService.getPlaylistById(playlistId)
                 .map(p -> p.getUser() != null && p.getUser().getId().equals(user.getId()))

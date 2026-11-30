@@ -225,12 +225,13 @@
             </div>
             <div class="song-grid" id="recommended-grid">
                 <div class="song-card" th:each="song : ${recommendedSongs}"
-                     th:data-song="${song.toJson()}">
+                     th:data-song="${@songJsonSerializer.toJson(song)}" th:data-song-id="${song.id}">
                     <div class="cover">
                         <img loading="lazy" th:src="${song.coverUrl}" th:alt="${song.title}" onerror="this.src='/images/default-cover.svg'">
                         <div class="play-overlay">▶</div>
                     </div>
                     <div class="song-title" th:text="${song.title}">歌名</div>
+                    <div class="rec-source" th:if="${song.reason != null && !song.reason.isEmpty()}" th:text="${song.reason}">相似用户也喜欢</div>
                     <div class="song-artist" th:text="${song.artist}">歌手</div>
                     <div class="song-card-meta">
                         <div class="song-card-stats">
@@ -253,7 +254,7 @@
             </div>
             <div class="song-grid" id="hot-grid">
                 <div class="song-card" th:each="song : ${hotSongs}"
-                     th:data-song="${song.toJson()}">
+                     th:data-song="${@songJsonSerializer.toJson(song)}" th:data-song-id="${song.id}">
                     <div class="cover">
                         <img loading="lazy" th:src="${song.coverUrl}" th:alt="${song.title}" onerror="this.src='/images/default-cover.svg'">
                         <div class="play-overlay">▶</div>
@@ -281,7 +282,7 @@
             </div>
             <div class="song-grid" id="new-grid">
                 <div class="song-card" th:each="song : ${newSongs}"
-                     th:data-song="${song.toJson()}">
+                     th:data-song="${@songJsonSerializer.toJson(song)}" th:data-song-id="${song.id}">
                     <div class="cover">
                         <img loading="lazy" th:src="${song.coverUrl}" th:alt="${song.title}" onerror="this.src='/images/default-cover.svg'">
                         <div class="play-overlay">▶</div>
@@ -339,17 +340,24 @@
                         }
                     } catch(e) {}
                 }
-                // 卡片点击播放
+                // 卡片点击：▶ 播放覆盖层 → 快速播放；其余区域 → 进入歌曲详情页
                 card.addEventListener('click', function(e) {
                     if (e.target.closest('.mini-btn')) return;
-                    var songData = this.getAttribute('data-song');
-                    if (songData) {
-                        try {
-                            var song = JSON.parse(songData);
-                            playSong(song);
-                        } catch(err) {
-                            console.error('解析歌曲数据失败:', err);
+                    if (e.target.closest('.play-overlay')) {
+                        var songData = this.getAttribute('data-song');
+                        if (songData) {
+                            try {
+                                var song = JSON.parse(songData);
+                                playSong(song);
+                            } catch(err) {
+                                console.error('解析歌曲数据失败:', err);
+                            }
                         }
+                        return;
+                    }
+                    var songId = this.getAttribute('data-song-id');
+                    if (songId) {
+                        window.location.href = '/song/' + songId;
                     }
                 });
             });

@@ -34,7 +34,7 @@
 
             <div class="song-grid" th:unless="${#lists.isEmpty(songs)}">
                 <div class="song-card" th:each="song : ${songs}"
-                     th:data-song="${song.toJson()}">
+                     th:data-song="${@songJsonSerializer.toJson(song)}" th:data-song-id="${song.id}">
                     <div class="cover">
                         <img loading="lazy" th:src="${song.coverUrl}" alt="" onerror="this.src='/images/default-cover.svg'">
                         <div class="play-overlay">▶</div>
@@ -73,17 +73,24 @@
                         window.currentPlaylist.push(JSON.parse(songData));
                     } catch(e) {}
                 }
-                // 点击播放（排除按钮点击
+                // 点击播放（排除按钮点击；▶ 播放覆盖层 → 快速播放，其余区域 → 进入歌曲详情页）
                 card.addEventListener('click', function(e) {
                     if (e.target.closest('.mini-btn')) return;
-                    var data = this.getAttribute('data-song');
-                    if (data) {
-                        try {
-                            var song = JSON.parse(data);
-                            playSong(song);
-                        } catch(e) {
-                            console.error('解析歌曲数据失败:', e);
+                    if (e.target.closest('.play-overlay')) {
+                        var data = this.getAttribute('data-song');
+                        if (data) {
+                            try {
+                                var song = JSON.parse(data);
+                                playSong(song);
+                            } catch(e) {
+                                console.error('解析歌曲数据失败:', e);
+                            }
                         }
+                        return;
+                    }
+                    var songId = this.getAttribute('data-song-id');
+                    if (songId) {
+                        window.location.href = '/song/' + songId;
                     }
                 });
             });

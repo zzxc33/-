@@ -1,0 +1,131 @@
+<mxfile host="app.diagrams.net" modified="2024-10-20T00:00:00.000Z" agent="draw.io" version="21.0.0" type="device">
+  <diagram id="layered" name="分层调用关系图">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 标题 -->
+        <mxCell id="title" value="Controller → Service → Repository 分层调用关系图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="350" y="20" width="700" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 第0层 HTTP -->
+        <mxCell id="layer0" value="第 0 层：HTTP / HTTPS :8080" style="swimlane;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="100" y="80" width="1100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="endpoint" value="GET /song/{id}&#xa;POST /api/song/play/{id}" style="shape=cube;boundedLbl=1;backgroundOutline=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=微软雅黑;" vertex="1" parent="layer0">
+          <mxGeometry x="400" y="40" width="300" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 第1层 Security Filter Chain -->
+        <mxCell id="layer1" value="第 1 层：Spring Security Filter Chain" style="swimlane;startSize=28;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="100" y="180" width="1100" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="cors" value="CORS Filter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer1">
+          <mxGeometry x="30" y="35" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="jwt" value="JwtAuthFilter&#xa;(解析 Bearer Token&#xa;7天 TTL 校验)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer1">
+          <mxGeometry x="240" y="35" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="csrf" value="CsrfFilter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer1">
+          <mxGeometry x="490" y="35" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="fsi" value="FilterSecurityInterceptor&#xa;(permitAll / authenticated&#xa;/ hasRole)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer1">
+          <mxGeometry x="680" y="35" width="340" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 第2层 Controller -->
+        <mxCell id="layer2" value="第 2 层：Controller" style="swimlane;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="100" y="300" width="1100" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="sc" value="SongController&#xa;songDetail()&#xa;apiPlay()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer2">
+          <mxGeometry x="30" y="35" width="220" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="pc" value="PlaylistController&#xa;apiAddSong()&#xa;isPlaylistOwner()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer2">
+          <mxGeometry x="280" y="35" width="230" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="rc" value="RecommendController&#xa;daily()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer2">
+          <mxGeometry x="540" y="35" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ac" value="AdminController&#xa;dashboard()&#xa;saveUser()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer2">
+          <mxGeometry x="770" y="35" width="220" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 第3层 Service -->
+        <mxCell id="layer3" value="第 3 层：Service (唯一 @Transactional 边界)" style="swimlane;startSize=28;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="100" y="420" width="1100" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssvc" value="SongServiceImpl&#xa;recordPlay() @Transactional @Caching&#xa;recordLike()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer3">
+          <mxGeometry x="30" y="35" width="270" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="psvc" value="PlaylistServiceImpl&#xa;addSongToPlaylist()&#xa;deletePlaylist()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer3">
+          <mxGeometry x="330" y="35" width="230" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="usvc" value="UserServiceImpl&#xa;findByUsername()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer3">
+          <mxGeometry x="590" y="35" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="hybrid" value="HybridRecommenderServiceImpl&#xa;(6路自适应融合)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer3">
+          <mxGeometry x="820" y="35" width="240" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 第4层 Repository -->
+        <mxCell id="layer4" value="第 4 层：Repository (Spring Data JPA 自动生成 SQL)" style="swimlane;startSize=28;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="100" y="540" width="1100" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="srepo" value="SongRepository&#xa;findById / save" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer4">
+          <mxGeometry x="30" y="35" width="220" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="urepo" value="UserRepository&#xa;findByUsername" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer4">
+          <mxGeometry x="280" y="35" width="220" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="prepo" value="PlaylistRepository" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer4">
+          <mxGeometry x="530" y="35" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="irepo" value="UserSongInteractionRepository&#xa;findByUserIdAndSongId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer4">
+          <mxGeometry x="750" y="35" width="310" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 第5层 MySQL -->
+        <mxCell id="layer5" value="第 5 层：MySQL (music_recommendation)" style="swimlane;startSize=28;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="100" y="660" width="1100" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="mysql" value="MySQL 8.0 | utf8mb4 | Druid 1.2.24 (initial=5 / max=20)&#xa;tables: users | songs | playlists | playlist_songs (UNIQUE uk_playlist_song) | user_song_interactions (UNIQUE uk_user_song)" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;fillColor=#ffffff;strokeColor=#000000;fontFamily=微软雅黑;" vertex="1" parent="layer5">
+          <mxGeometry x="100" y="35" width="900" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- 右侧 Caffeine 缓存旁路 -->
+        <mxCell id="caffeine" value="Caffeine 缓存（横切）&#xa;songs:song:* 300s&#xa;songs:hot:50 300s&#xa;recommendations:*" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=微软雅黑;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="420" width="200" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- 连接线 -->
+        <mxCell id="e01" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="endpoint" target="layer1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=classic;endFill=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;label=/song/** permitAll" edge="1" parent="1" source="layer1" target="layer2">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="370" y="260" as="sourcePoint"/><mxPoint x="370" y="300" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e12b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=classic;endFill=1;label=/api/** authenticated" edge="1" parent="1" source="layer1" target="layer2">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="650" y="260" as="sourcePoint"/><mxPoint x="650" y="300" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e12c" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=classic;endFill=1;label=/admin/** hasRole" edge="1" parent="1" source="layer1" target="layer2">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1000" y="260" as="sourcePoint"/><mxPoint x="1000" y="300" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="layer2" target="layer3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="layer3" target="layer4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="layer4" target="layer5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <!-- 缓存虚线 -->
+        <mxCell id="ecache" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;html=1;endArrow=classic;endFill=1;dashed=1;dashPattern=8 4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;label=@Caching evict 清理受影响缓存" edge="1" parent="1" source="ssvc" target="caffeine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

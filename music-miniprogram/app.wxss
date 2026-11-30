@@ -5,10 +5,24 @@ page {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
   font-size: 28rpx;
   box-sizing: border-box;
+  /* 安全区适配：让页面内容避开刘海/灵动岛 和 Home 条 */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 安全区变量（微信支持 CSS env() 注入到自定义属性） */
+page {
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
 }
 
 .container {
   padding: 24rpx;
+}
+
+/* 底部固定组件（如 TabBar / 播放器）通用 Home 条避让 */
+.safe-bottom {
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
 }
 
 .section-title {
@@ -73,6 +87,13 @@ page {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.row-time {
+  display: inline-block;
+  font-size: 20rpx;
+  color: #6b6b7b;
+  margin-top: 4rpx;
 }
 
 .row-count {

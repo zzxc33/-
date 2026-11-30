@@ -43,7 +43,7 @@
                 <a th:href="@{/song/{id}(id=${song.id})}" class="text-decoration-none">
                     <img th:if="${song.coverUrl}" th:src="${song.coverUrl}" class="card-img-top"
                          style="aspect-ratio:1/1; object-fit:cover;" alt="cover">
-                    <div th:if="${!song.coverUrl}"
+                    <div th:if="${song.coverUrl == null or song.coverUrl.isEmpty()}"
                          class="d-flex align-items-center justify-content-center bg-secondary text-white display-6"
                          style="aspect-ratio:1/1;">
                             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -95,7 +95,7 @@
                             <div class="text-white fw-semibold small text-truncate" th:text="${pl.name}"></div>
                             <div class="text-white-50 small mt-1">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                                <span th:text="${pl.songCount}">0</span> 首
+                                <span th:text="${pl.playCount}">0</span> 次播放
                             </div>
                         </div>
                     </a>

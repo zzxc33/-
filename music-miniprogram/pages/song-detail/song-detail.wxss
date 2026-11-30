@@ -36,6 +36,27 @@
   margin-top: 8rpx;
 }
 
+/* 推荐来源徽标 */
+.rec-source {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4rpx 16rpx;
+  margin-bottom: 10rpx;
+  border-radius: 999rpx;
+  background: rgba(167, 139, 250, 0.15);
+  border: 1rpx solid rgba(167, 139, 250, 0.35);
+  color: #C4B5FD;
+  font-size: 20rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-row .rec-source {
+  margin: 4rpx 0;
+}
+
 .actions {
   display: flex;
   gap: 24rpx;
@@ -101,4 +122,139 @@
 
 .section {
   margin-top: 16rpx;
+}
+
+/* ==================== 评论区 ==================== */
+.comment-section {
+  background: #1a1a2e;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.comment-input-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.comment-input {
+  flex: 1;
+  height: 72rpx;
+  padding: 0 24rpx;
+  background: #0f0f1a;
+  border-radius: 36rpx;
+  font-size: 26rpx;
+  color: #e0e0e0;
+}
+
+.comment-input-ph {
+  color: #666;
+}
+
+.comment-send-btn {
+  padding: 0 32rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  background: #4a6cf7;
+  border-radius: 36rpx;
+  font-size: 26rpx;
+  color: #fff;
+}
+
+.comment-item {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.comment-item:last-child {
+  border-bottom: none;
+}
+
+.comment-avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #2a2a44;
+}
+
+.comment-avatar.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #666;
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+}
+
+.comment-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #4a6cf7;
+}
+
+.comment-time {
+  font-size: 20rpx;
+  color: #666;
+}
+
+.comment-content {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #e0e0e0;
+  word-break: break-all;
+}
+
+.comment-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24rpx;
+  margin-top: 12rpx;
+}
+
+.comment-like {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 4rpx 16rpx;
+  background: #0f0f1a;
+  border-radius: 24rpx;
+}
+
+.comment-like-icon {
+  font-size: 26rpx;
+}
+
+.comment-like-count {
+  font-size: 22rpx;
+  color: #888;
+}
+
+.comment-del {
+  font-size: 22rpx;
+  color: #e05757;
+  padding: 4rpx 8rpx;
+}
+
+.comment-empty {
+  padding: 40rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #666;
 }

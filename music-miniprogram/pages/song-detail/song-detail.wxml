@@ -4,6 +4,7 @@
   <view class="hero">
     <image class="cover" src="{{song.coverUrl || ''}}" mode="aspectFill" />
     <view class="hero-overlay">
+      <text class="rec-source" wx:if="{{sourceReason}}">{{sourceReason}}</text>
       <text class="song-title">{{song.title}}</text>
       <text class="song-artist">{{song.artist}}</text>
     </view>
@@ -53,6 +54,42 @@
     </view>
   </view>
 
+  <!-- 评论区 -->
+  <view class="section comment-section">
+    <view class="section-title">评论（{{comments.length}}）</view>
+
+    <!-- 发表评论 -->
+    <view class="comment-input-row">
+      <input class="comment-input" placeholder="说点什么吧…" placeholder-class="comment-input-ph"
+             value="{{commentText}}" bindinput="onCommentInput" maxlength="500"
+             confirm-type="send" bindconfirm="submitComment" />
+      <view class="comment-send-btn" bindtap="submitComment">发送</view>
+    </view>
+
+    <!-- 评论列表 -->
+    <view wx:if="{{comments.length}}" class="comment-list">
+      <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+        <image wx:if="{{item.userAvatar}}" class="comment-avatar" src="{{item.userAvatar}}" mode="aspectFill" />
+        <view wx:else class="comment-avatar placeholder">♪</view>
+        <view class="comment-body">
+          <view class="comment-head">
+            <text class="comment-name">{{item.username}}</text>
+            <text class="comment-time">{{item.createdAt}}</text>
+          </view>
+          <text class="comment-content">{{item.content}}</text>
+          <view class="comment-foot">
+            <view class="comment-like" data-id="{{item.id}}" data-index="{{index}}" bindtap="toggleCommentLike">
+              <text class="comment-like-icon">{{item.isLikedByCurrentUser ? '❤️' : '🤍'}}</text>
+              <text class="comment-like-count">{{item.likeCount}}</text>
+            </view>
+            <view wx:if="{{item.canDelete}}" class="comment-del" data-id="{{item.id}}" data-index="{{index}}" bindtap="deleteComment">删除</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="comment-empty">暂无评论，快来抢沙发～</view>
+  </view>
+
   <!-- 相关推荐 -->
   <view wx:if="{{related.length}}" class="section">
     <view class="section-title">相似歌曲</view>
@@ -61,6 +98,7 @@
         <image class="row-cover" src="{{item.coverUrl || ''}}" mode="aspectFill" />
         <view class="row-info flex-1">
           <text class="row-title">{{item.title}}</text>
+          <text class="rec-source row-rec" wx:if="{{item.reason}}">{{item.reason}}</text>
           <text class="row-sub">{{item.artist}} · {{item.genre}}</text>
         </view>
       </view>

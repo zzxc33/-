@@ -73,3 +73,23 @@ docs/*.tmp.*
 
 # ==================== scripts 临时/草稿脚本（_ 前缀） ====================
 scripts/_*
+
+# ==================== TRAE 配置 ====================
+.trae/
+
+# ==================== 临时压缩/截图文件 ====================
+compressed_*
+毕业照*.jpg
+系统架构_p1.jpg
+压缩版封面*.jpg
+答辩PPT_p*.jpg
+答辩PPT.zip
+scripts/screenshots/
+
+# ==================== 答辩音频（体积大，如需提交请单独开启） ====================
+music-recommendation/src/main/resources/static/audio/
+
+# ==================== 临时草稿/中间产物 ====================
+thesis_formulas_check.pdf
+*.pre-format-fix.*
+*.pre-formulas_*

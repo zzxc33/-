@@ -29,7 +29,13 @@
             <div class="playlist-grid" th:unless="${#lists.isEmpty(playlists)}">
                 <div class="playlist-card" th:each="playlist : ${playlists}"
                      onclick="window.location.href='/playlist/' + ${playlist.id}">
-                    <div class="cover">📋</div>
+                    <div class="cover" style="overflow: hidden; position: relative;">
+                        <img th:if="${playlist.coverUrl != null and !playlist.coverUrl.isEmpty()}"
+                             th:src="${playlist.coverUrl}" alt=""
+                             style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                             onerror="this.style.display='none';">
+                        <span th:if="${playlist.coverUrl == null or playlist.coverUrl.isEmpty()}" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 40px;">📋</span>
+                    </div>
                     <div class="playlist-name" th:text="${playlist.name}">歌单名称</div>
                     <div class="playlist-info">
                         <span th:text="${playlist.description} ?: '暂无描述'"></span>

@@ -1,12 +1,12 @@
 package com.music.recommendation.controller;
 
+import com.music.recommendation.common.SecurityUtils;
 import com.music.recommendation.entity.Playlist;
 import com.music.recommendation.entity.Song;
 import com.music.recommendation.entity.User;
 import com.music.recommendation.repository.PlaylistRepository;
 import com.music.recommendation.service.SongService;
 import com.music.recommendation.service.UserService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,22 +36,23 @@ public class RecommendController {
     // ==================== 每日推薦專題頁 ====================
 
     /**
+     * 推薦專題根路徑：重定向到每日推薦
+     */
+    @GetMapping("/recommend")
+    public String recommendRoot() {
+        return "redirect:/recommend/daily";
+    }
+
+    /**
      * 「為你每日推薦」專題頁
      * - 未登錄：冷啟動推薦（熱門 50% + 隨機 50%）
      * - 已登錄：混合推薦引擎個性化結果
      */
     @GetMapping("/recommend/daily")
-    public String dailyRecommend(@AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser,
-                                  Model model) {
-        User user = null;
-        Long userId = 0L;
-        boolean isLoggedIn = currentUser != null;
-
-        if (isLoggedIn) {
-            String principalName = currentUser.getUsername();
-            user = userService.findByUsername(principalName).orElse(null);
-            if (user != null) userId = user.getId();
-        }
+    public String dailyRecommend(Model model) {
+        User user = SecurityUtils.getCurrentUser();
+        Long userId = user != null && user.getId() != null ? user.getId() : 0L;
+        boolean isLoggedIn = user != null;
 
         // 今天的日期（yyyy年M月d日 星期X）
         String today = java.time.LocalDate.now()

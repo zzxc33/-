@@ -7,13 +7,20 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(pageTitle)">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 移动端视口：锁定缩放 + 刘海屏/灵动岛/挖孔屏全屏适配 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0B0D17">
+    <meta name="format-detection" content="telephone=no">
+    <!-- iOS "添加到主屏幕" 伪装 App -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NIGHTFALL">
     <title th:text="${pageTitle} ?: '智能音乐推荐 - NIGHTFALL'">智能音乐推荐</title>
 
     <!-- 预连接 Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap&display=swap" rel="stylesheet">
 
     <!-- 公共样式 -->
     <link rel="stylesheet" th:href="@{/css/main.css}">

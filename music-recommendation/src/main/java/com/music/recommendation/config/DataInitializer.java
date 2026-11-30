@@ -103,14 +103,14 @@ public class DataInitializer implements CommandLineRunner {
                 {"古风中国风", "许嵩、HITA、张碧晨、周杰伦的东方韵味", "https://picsum.photos/seed/pl6/400/400", normalUser, 1890L},
             };
 
-            // 每张歌单的 song_id 列表
+            // 每张歌单的 song_id 列表（含第二批新增歌曲，新库 ID 从 71 起顺序分配）
             Map<Integer, int[]> songsMap = new HashMap<>();
-            songsMap.put(0, new int[]{1, 2, 9, 15, 17, 18, 29, 30, 34, 41, 42, 57, 61, 66});
-            songsMap.put(1, new int[]{5, 6, 13, 21, 22, 46, 47});
-            songsMap.put(2, new int[]{7, 8, 23, 24, 50, 51, 54, 55, 56});
-            songsMap.put(3, new int[]{16, 39, 40, 67, 68});
-            songsMap.put(4, new int[]{19, 20, 31, 32, 33, 48, 49, 58, 63, 64, 65});
-            songsMap.put(5, new int[]{12, 18, 29, 30, 36, 37, 45});
+            songsMap.put(0, new int[]{1, 2, 9, 15, 17, 18, 29, 30, 34, 41, 42, 57, 61, 66, 71, 72, 73});
+            songsMap.put(1, new int[]{5, 6, 13, 21, 22, 46, 47, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97});
+            songsMap.put(2, new int[]{7, 8, 23, 24, 50, 51, 54, 55, 56, 98, 99, 100, 101, 102, 103, 104, 105, 106});
+            songsMap.put(3, new int[]{16, 39, 40, 67, 68, 125, 126, 127, 128, 129, 130, 131, 132});
+            songsMap.put(4, new int[]{19, 20, 31, 32, 33, 48, 49, 58, 63, 64, 65, 74, 75, 76, 77, 78, 136, 137, 140});
+            songsMap.put(5, new int[]{12, 18, 29, 30, 36, 37, 45, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116});
 
             LocalDateTime now = LocalDateTime.now();
             LocalDateTime[] dates = {

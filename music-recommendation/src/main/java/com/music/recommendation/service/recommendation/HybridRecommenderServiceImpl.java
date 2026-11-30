@@ -39,6 +39,15 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
     private static final Logger log = LoggerFactory.getLogger(HybridRecommenderServiceImpl.class);
     private static final Random RANDOM = new Random();
 
+    /** 推荐来源标签（六路映射，写进每首歌的 reason 字段） */
+    private static final String SOURCE_USER_CF = "相似用户也喜欢";
+    private static final String SOURCE_ITEM_CF = "和你听过的歌相似";
+    private static final String SOURCE_ALS = "基于收听特征";
+    private static final String SOURCE_CONTENT = "同流派热门";
+    private static final String SOURCE_VECTOR = "曲风相近";
+    private static final String SOURCE_POPULARITY = "热门推荐";
+    private static final String SOURCE_COLD_START = "新用户冷启动";
+
     private final CollaborativeRecommender collaborativeRecommender;
     private final AlsRecommender alsRecommender;
     private final ContentBasedRecommender contentBasedRecommender;
@@ -103,14 +112,18 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
                 String.format("%.2f", weights.vector),
                 collaborativeSongs.size(), alsSongs.size(), contentBasedSongs.size(), vectorSongs.size());
 
-        // === Step 4: 统一归一化加权融合（六路） ===
+        // === Step 4: 统一归一化加权融合（六路）+ 来源追踪 ===
+        // sourceMap 记录每首歌"贡献最大"的来源路，作为该歌的推荐理由 reason
         Map<Long, Double> scoreMap = new HashMap<>();
-        rankAndScore(collaborativeSongs, weights.cf, candidateLimit, scoreMap);
-        rankAndScore(alsSongs, weights.als, candidateLimit, scoreMap);
-        rankAndScore(contentBasedSongs, weights.cb, candidateLimit, scoreMap);
-        rankAndScore(popularitySongs, weights.popularity, candidateLimit, scoreMap);
-        rankAndScore(exploreSongs, weights.explore, candidateLimit, scoreMap);
-        rankAndScore(vectorSongs, weights.vector, candidateLimit, scoreMap);
+        Map<Long, String> sourceMap = new HashMap<>();
+        Map<Long, Double> sourceWeightMap = new HashMap<>();
+        // CF 路内部已区分 User-CF/Item-CF（CollaborativeRecommender 预置 reason），传 null 沿用
+        rankAndScore(collaborativeSongs, weights.cf, null, candidateLimit, scoreMap, sourceMap, sourceWeightMap);
+        rankAndScore(alsSongs, weights.als, SOURCE_ALS, candidateLimit, scoreMap, sourceMap, sourceWeightMap);
+        rankAndScore(contentBasedSongs, weights.cb, SOURCE_CONTENT, candidateLimit, scoreMap, sourceMap, sourceWeightMap);
+        rankAndScore(popularitySongs, weights.popularity, SOURCE_POPULARITY, candidateLimit, scoreMap, sourceMap, sourceWeightMap);
+        rankAndScore(exploreSongs, weights.explore, SOURCE_POPULARITY, candidateLimit, scoreMap, sourceMap, sourceWeightMap);
+        rankAndScore(vectorSongs, weights.vector, SOURCE_VECTOR, candidateLimit, scoreMap, sourceMap, sourceWeightMap);
 
         // === Step 5: 批量加载 + 补齐（同旧版逻辑） ===
         List<Long> topIds = scoreMap.entrySet().stream()
@@ -145,6 +158,13 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
                 Collections.shuffle(remaining, RANDOM);
                 List<Song> extra = songRepository.findAllById(remaining.stream().limit(limit - results.size()).collect(Collectors.toList()));
                 results.addAll(extra);
+            }
+        }
+
+        // === Step 6: 为每首歌写入推荐来源 reason（贡献最大的那一路） ===
+        for (Song s : results) {
+            if (s.getReason() == null) {
+                s.setReason(sourceMap.getOrDefault(s.getId(), SOURCE_POPULARITY));
             }
         }
 
@@ -260,12 +280,22 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
 
     // ==================== 以下同旧版（无改动） ====================
 
-    private void rankAndScore(List<Song> songs, double weight, int fixedNorm, Map<Long, Double> scoreMap) {
+    private void rankAndScore(List<Song> songs, double weight, String sourceLabel, int fixedNorm,
+                              Map<Long, Double> scoreMap, Map<Long, String> sourceMap, Map<Long, Double> sourceWeightMap) {
         if (songs == null || songs.isEmpty()) return;
         int norm = Math.max(fixedNorm, 1);
         for (int i = 0; i < songs.size(); i++) {
             double rankFactor = Math.max(0.0, 1.0 - (double) i / norm);
-            scoreMap.merge(songs.get(i).getId(), weight * rankFactor, Double::sum);
+            Long id = songs.get(i).getId();
+            double contribution = weight * rankFactor;
+            scoreMap.merge(id, contribution, Double::sum);
+            // 来源标签：sourceLabel 为 null 时沿用歌曲预置 reason（CF 路区分 User-CF/Item-CF）
+            String label = sourceLabel != null ? sourceLabel
+                    : (songs.get(i).getReason() != null ? songs.get(i).getReason() : SOURCE_USER_CF);
+            if (contribution > sourceWeightMap.getOrDefault(id, 0.0)) {
+                sourceWeightMap.put(id, contribution);
+                sourceMap.put(id, label);
+            }
         }
     }
 
@@ -277,12 +307,14 @@ public class HybridRecommenderServiceImpl implements HybridRecommenderService {
         int batch = Math.min(totalSongs, limit * 4);
         List<Song> batchSongs = songRepository.findAllByOrderByPlayCountDesc(PageRequest.of(0, batch));
         List<Song> hotSongs = new ArrayList<>(batchSongs.subList(0, Math.min(hotCount, batchSongs.size())));
+        hotSongs.forEach(s -> s.setReason(SOURCE_POPULARITY));
         Set<Long> usedIds = hotSongs.stream().map(Song::getId).collect(Collectors.toSet());
         List<Song> remaining = new ArrayList<>(batchSongs.subList(hotCount, batchSongs.size()));
         Collections.shuffle(remaining, RANDOM);
         List<Song> result = new ArrayList<>(hotSongs);
         for (Song song : remaining) {
             if (!usedIds.contains(song.getId())) {
+                song.setReason(SOURCE_COLD_START);
                 result.add(song);
                 usedIds.add(song.getId());
             }

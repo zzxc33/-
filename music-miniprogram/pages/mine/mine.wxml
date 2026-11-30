@@ -25,6 +25,22 @@
     </view>
   </view>
 
+  <!-- 最近播放 -->
+  <view wx:if="{{userInfo}}" class="section">
+    <view class="section-title">🕐 最近播放</view>
+    <block wx:for="{{recentSongs}}" wx:key="id">
+      <view class="song-row" data-song="{{item}}" bindtap="goDetail">
+        <image class="row-cover" src="{{item.coverUrl || ''}}" mode="aspectFill" />
+        <view class="row-info flex-1">
+          <text class="row-title">{{item.title}}</text>
+          <text class="row-sub">{{item.artist}}</text>
+          <text class="row-time" wx:if="{{item.lastPlayedAt}}">{{item.lastPlayedAt}}</text>
+        </view>
+      </view>
+    </block>
+    <view wx:if="{{!recentSongs.length}}" class="empty">还没有播放记录，去听听歌吧～</view>
+  </view>
+
   <!-- 我喜欢的音乐 -->
   <view wx:if="{{userInfo}}" class="section">
     <view class="section-title">❤️ 我喜欢的音乐</view>

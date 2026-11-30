@@ -102,7 +102,7 @@
                         <td th:text="${song.genre}">风格</td>
                         <td th:text="${song.playCount}">0</td>
                         <td>
-                            <button class="btn-sm btn-edit" th:data-song="${song.toJson()}" onclick="editSong(this)">编辑</button>
+                            <button class="btn-sm btn-edit" th:data-song="${@songJsonSerializer.toJson(song)}" onclick="editSong(this)">编辑</button>
                             <form method="post" th:action="@{/admin/songs/delete/{id}(id=${song.id})}" style="display:inline" onsubmit="return confirm('确定要删除这首歌吗？')">
                                 <button type="submit" class="btn-sm btn-danger">删除</button>
                             </form>

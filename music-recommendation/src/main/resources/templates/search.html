@@ -53,7 +53,7 @@
                 </thead>
                 <tbody>
                     <tr th:each="song, iter : ${songs}"
-                        th:data-song="${song.toJson()}">
+                        th:data-song="${@songJsonSerializer.toJson(song)}">
                         <td class="text-muted" th:text="${iter.count}">1</td>
                         <td>
                             <div class="song-info">
@@ -61,7 +61,7 @@
                                     <img loading="lazy" th:src="${song.coverUrl}" alt="" onerror="this.src='/images/default-cover.svg'">
                                 </div>
                                 <div class="info">
-                                    <div class="title" th:text="${song.title}">歌名</div>
+                                    <a class="title" th:href="@{'/song/' + ${song.id}}" onclick="event.stopPropagation()" style="text-decoration:none; display:block;" th:text="${song.title}">歌名</a>
                                     <div class="artist" th:text="${song.artist}">歌手</div>
                                 </div>
                             </div>

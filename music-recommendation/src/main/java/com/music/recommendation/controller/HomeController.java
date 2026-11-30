@@ -1,12 +1,12 @@
 package com.music.recommendation.controller;
 
+import com.music.recommendation.common.SecurityUtils;
 import com.music.recommendation.entity.Playlist;
 import com.music.recommendation.entity.Song;
 import com.music.recommendation.entity.User;
 import com.music.recommendation.repository.PlaylistRepository;
 import com.music.recommendation.service.SongService;
 import com.music.recommendation.service.UserService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,24 +27,19 @@ public class HomeController {
     }
 
     @GetMapping("/index")
-    public String index(@AuthenticationPrincipal org.springframework.security.core.userdetails.User currentUser,
-                        Model model) {
-        // 兼容未登录用户：currentUser 为 null 时走冷启动推荐
-        User user = null;
-        Long userId = 0L;
+    public String index(Model model) {
+        // 兼容未登录用户：getCurrentUser() 为 null 时走冷启动推荐
+        User user = SecurityUtils.getCurrentUser();
+        Long userId = user != null && user.getId() != null ? user.getId() : 0L;
         String username = "访客";
         String nickname = "音乐爱好者";
         boolean isAdmin = false;
-        boolean isLoggedIn = currentUser != null;
+        boolean isLoggedIn = user != null;
 
         if (isLoggedIn) {
-            user = userService.findByUsername(currentUser.getUsername()).orElse(null);
-            if (user != null) {
-                userId = user.getId();
-                username = currentUser.getUsername();
-                nickname = user.getNickname() != null ? user.getNickname() : currentUser.getUsername();
-                isAdmin = "ROLE_ADMIN".equals(user.getRole());
-            }
+            username = user.getUsername();
+            nickname = user.getNickname() != null ? user.getNickname() : user.getUsername();
+            isAdmin = "ROLE_ADMIN".equals(user.getRole());
         }
 
         // 获取推荐歌曲（混合推荐引擎）
