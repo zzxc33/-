@@ -838,7 +838,7 @@ async function addToPlaylist(songId, playlistId) {
         formData.append('songId', songId);
         formData.append('playlistId', playlistId);
 
-        const response = await fetch('/playlist/api/add-song', {
+        const response = await fetch('/playlist/api/addSong', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: formData,
@@ -865,7 +865,7 @@ async function removeFromPlaylist(event, btn) {
         formData.append('songId', songId);
         formData.append('playlistId', playlistId);
 
-        const response = await fetch('/playlist/api/remove-song', {
+        const response = await fetch('/playlist/api/removeSong', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: formData,
@@ -917,7 +917,7 @@ async function deletePlaylist(playlistId) {
     if (!confirm('确定要删除这个歌单吗？')) return;
 
     try {
-        const response = await fetch(`/playlist/api/delete/${playlistId}`, {
+        const response = await fetch(`/playlist/api/delete?id=${playlistId}`, {
             method: 'POST',
             credentials: 'same-origin'
         });
