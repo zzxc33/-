@@ -127,6 +127,7 @@ public class AlsRecommender {
      * ALS 主训练循环
      */
     private AlsModel train() {
+        // ⚠️ 只拉一次全量交互数据 —— 之前有两次 findAll() 重复查询
         List<UserSongInteraction> all = interactionRepository.findAll();
         if (all.isEmpty()) return null;
 
@@ -146,10 +147,9 @@ public class AlsRecommender {
         List<List<double[]>> usersBySong = new ArrayList<>(nI);
         for (int i = 0; i < nI; i++) usersBySong.add(new ArrayList<>());
 
-        // 计算每首歌的 maxPlayCount 做归一化
+        // 计算每首歌的 maxPlayCount 做归一化（从同一个 all 列表构建，不再额外查询）
         Map<Long, Integer> maxPlayCache = new HashMap<>();
-        List<UserSongInteraction> allSongs = interactionRepository.findAll();
-        for (UserSongInteraction ui : allSongs) {
+        for (UserSongInteraction ui : all) {
             maxPlayCache.merge(ui.getSongId(), ui.getPlayCount() == null ? 0 : ui.getPlayCount(), Math::max);
         }
 

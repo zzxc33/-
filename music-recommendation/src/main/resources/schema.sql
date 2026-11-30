@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS user_song_interactions (
     UNIQUE KEY uk_user_song (user_id, song_id),
     INDEX idx_interactions_song_id (song_id),
     INDEX idx_interactions_user_id (user_id),
+    INDEX idx_interactions_liked_user (is_liked, user_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -84,6 +85,7 @@ CREATE TABLE IF NOT EXISTS comments (
     like_count BIGINT DEFAULT 0,
     created_at DATETIME,
     INDEX idx_comments_song_id (song_id),
+    INDEX idx_comments_user_id (user_id),
     FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
