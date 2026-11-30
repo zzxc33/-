@@ -37,6 +37,17 @@ spring:
         cachecontrol:
           immutable: false
 
+# 🟢 CORS 白名单（生产环境）
+#   部署到服务器后，把下面的 "http://localhost:8080" 换成你的生产 IP 或域名，
+#   例如："http://47.xxx.xxx.xxx" 或 "https://music.yourdomain.com"
+#   小程序从生产域名请求 API 时，这里必须加上你的域名，否则被浏览器 CORS 拦截
+cors:
+  allowed-origins: >
+    http://localhost:8080,
+    http://localhost:[*],
+    https://servicewechat.com,
+    http://0.0.0.0:[*]
+
 server:
   # 🟢 生产可改为 HTTPS 端口
   compression:

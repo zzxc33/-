@@ -1,5 +1,6 @@
 package com.music.recommendation.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,11 +16,16 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    /** 从 application.yml / application-prod.yml 读取 CORS 白名单（逗号分隔） */
+    @Value("${cors.allowed-origins:http://localhost:8080,https://servicewechat.com}")
+    private String corsAllowedOrigins;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -27,24 +33,20 @@ public class SecurityConfig {
     }
 
     /**
-     * CORS 跨域配置 —— 白名单模式
+     * CORS 跨域配置 —— 白名单模式（从配置文件读取）
      *
-     * 允许的来源（仅毕设演示/开发环境，生产应移除 localhost 条目）：
-     *   http://localhost:8080      —— Web 端 Thymeleaf 同域（实际不走 CORS，但显式列出）
-     *   http://localhost:*          —— 本地前端开发工具可能用任意端口（5173/3000 等）
-     *   https://servicewechat.com   —— 微信小程序真机调试时的 WebView 域名
-     *
-     * 注意：allowCredentials=true 时不能用 "*"，必须返回具体 Origin。
-     * 微信小程序原生请求（wx.request）不带 Origin 头，不受 CORS 限制。
+     * 生产部署后只需改 application-prod.yml 的 cors.allowed-origins，
+     * 把服务器 IP / 域名加进去即可，不用重新编译代码。
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of(
-                "http://localhost:8080",
-                "http://localhost:[*]",
-                "https://servicewechat.com"
-        ));
+        // 逗号分隔字符串 → List（同时 trim 每个条目）
+        List<String> origins = Arrays.stream(corsAllowedOrigins.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
+        config.setAllowedOriginPatterns(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

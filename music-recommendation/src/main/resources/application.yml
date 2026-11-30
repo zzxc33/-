@@ -1,6 +1,15 @@
 server:
   port: 8080
 
+# 🟢 CORS 白名单（逗号分隔的 allowedOriginPatterns）
+#   开发环境：localhost:*（本地 Thymeleaf + 前端开发工具）+ servicewechat.com（小程序）
+#   生产环境：在 application-prod.yml 覆盖，加你的生产域名
+cors:
+  allowed-origins: >
+    http://localhost:8080,
+    http://localhost:[*],
+    https://servicewechat.com
+
   # 🟢 响应编码：强制 UTF-8 并附带 charset，避免 PowerShell/旧客户端把 JSON 中文按 Latin-1 解码成乱码
   servlet:
     encoding:

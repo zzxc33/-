@@ -7,6 +7,7 @@ import com.music.recommendation.entity.User;
 import com.music.recommendation.repository.PlaylistRepository;
 import com.music.recommendation.service.SongService;
 import com.music.recommendation.service.UserService;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,8 +73,8 @@ public class RecommendController {
 
         // 混合推薦引擎：18 首
         List<Song> dailySongs = songService.getRecommendedSongs(userId, 18);
-        // 熱門歌單展示
-        List<Playlist> hotPlaylists = playlistRepository.findAll().stream().limit(4).toList();
+        // 熱門歌單展示（走索引 + LIMIT 4，避免全量拉取）
+        List<Playlist> hotPlaylists = playlistRepository.findAllByOrderByPlayCountDesc(PageRequest.of(0, 4));
         // 今日熱門 Top 5
         List<Song> hotTop5 = songService.getHotSongs(5);
 
